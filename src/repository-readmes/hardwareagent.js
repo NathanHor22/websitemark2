@@ -1,4 +1,4 @@
-<!-- Rendered from https://github.com/NathanHor22/hardwareagent/blob/2a0c2254ed2c66f7f92fb552a4d3db0441cae675/README.md -->
+export default String.raw`<!-- Rendered from https://github.com/NathanHor22/hardwareagent/blob/2a0c2254ed2c66f7f92fb552a4d3db0441cae675/README.md -->
 <h4>Sunday</h4>
 <p>Sunday is a local hardware engineering toolkit for a chat agent. It combines a sourced parts library, revision-specific device guides, circuit and GPIO tools, project memory, and an optional webcam adapter.</p>
 <p>The chat host supplies the language model, web research, image understanding and voice conversation. This native MCP setup requires no separate model API key. Sunday is not a standalone chat app, trained recognition model, or EasyEDA integration.</p>
@@ -61,3 +61,4 @@ cd hardwareagent
 <p>Camera tests use synthetic images or injected workers and do not open a physical webcam. Existing snapshot capture and a spoken inspection loop were tested on the development Windows setup. The new buffered session, capture sound and physical shutdown behavior still need an end-to-end webcam test on that setup. They are not established by software tests.</p>
 <p>No remote webcam endpoint, continuous background model, automatic firmware flasher or EasyEDA placement/routing adapter is included. A remote web chat cannot access your local USB camera merely from a filesystem path.</p>
 <p>Source links point to their respective manufacturers or suppliers; linked documentation, firmware and images retain their own applicable terms. Keep private configuration, bench state and real camera images out of commits.</p>
+`;

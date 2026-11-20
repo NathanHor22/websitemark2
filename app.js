@@ -2,8 +2,8 @@ import { initDiagnosticSnake } from './js/diagnostic-snake.js';
 import { initRackServices } from './js/rack-services.js';
 import { initProjectGlobe } from './js/project-globe.js';
 import { initRepositoryReader } from './js/repository-reader.js';
-import gameReadme from './src/repository-readmes/gamefrontendskills.html?raw';
-import hardwareReadme from './src/repository-readmes/hardwareagent.html?raw';
+import gameReadme from './src/repository-readmes/gamefrontendskills.js';
+import hardwareReadme from './src/repository-readmes/hardwareagent.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -556,6 +556,10 @@ function initProjects() {
   const address = qs('[data-project-address]', browser);
   const source = qs('[data-project-repository]', browser);
   const frame = qs('[data-project-frame]', browser);
+  const policy = document.permissionsPolicy ?? document.featurePolicy;
+  const supported = policy?.features?.() ?? [];
+  const optional = ['autoplay', 'clipboard-write', 'xr-spatial-tracking'].filter(feature => supported.includes(feature));
+  if (optional.length) frame.allow = [frame.allow, ...optional].join('; ');
   const video = qs('[data-project-video]', browser);
   const play = qs('[data-video-toggle]', browser);
   const reload = qs('[data-project-reload]', browser);

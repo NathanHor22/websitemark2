@@ -1,4 +1,4 @@
-<!-- Rendered from https://github.com/NathanHor22/gamefrontendskills/blob/cd689483481a484124cbfa96abb971c1cc843eee/README.md -->
+export default String.raw`<!-- Rendered from https://github.com/NathanHor22/gamefrontendskills/blob/cd689483481a484124cbfa96abb971c1cc843eee/README.md -->
 <h4>game-ui-frontend</h4>
 <p>Ever asked Claude or ChatGeeBeeTee to make you a website and thought, <strong>“Rah, didn’t my barber get this exact same one?”</strong></p>
 <p>Same purple gradient. Same three little boxes. Same “revolutionising the future” waffle. Man asked for a portfolio and got a SaaS landing page selling productivity to accountants. Allow it, fam.</p>
@@ -57,3 +57,4 @@ npm run check
 <p><a href="https://github.com/NathanHor22/gamefrontendskills/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Credits</a> · <a href="https://github.com/NathanHor22/gamefrontendskills/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT licence</a></p>
 <h5>More information</h5>
 <p>What, you the feds? Allow it, fam. Check the repo itself, blud. We’re from the ends.</p>
+`;
