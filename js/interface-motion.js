@@ -11,7 +11,7 @@ export function initInterfaceMotion(options = {}) {
   };
 
   const onProjectChange = () => {
-    const report = document.querySelector('#projects.is-active .project-report');
+    const report = document.querySelector('#projects.is-active [data-project-title]');
     if (!report || typeof report.animate !== 'function' || document.body.classList.contains('is-switching-section')) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     stopReport();

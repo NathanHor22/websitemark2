@@ -1,15 +1,17 @@
 # Nathan Hor — Creative Technologist
 
-A tactile portfolio interface inspired by modular IBM hardware, phosphor terminals, and low-fi industrial control rooms. The experience keeps the typography and layout modern while treating every section like a physical server module.
+A personal portfolio housed in a late-1980s IBM-inspired equipment rack. The charcoal chassis carries a phosphor operator display, an illustrated project selector, a paper field archive, and a photographic light table.
 
 ## Interface
 
 - Tactile section keys with original engraved glyphs and extending index tabs
-- One interruptible 400 ms content-plate handoff with keyboard and touch navigation
-- Canvas radar that transforms Nathan's portrait into a playable Snake game
-- Project carousel with six records and an expanding technical drawer
+- Interlocking steel doors cover each section change, with an amber lock lamp and instant switching under reduced motion
+- Video terminal with adjustable gain, raster and polarity controls, and a playable Snake diagnostic
+- Eight project tiles sit on a globe of orbiting particles. Selecting a project draws the particles around its preview. Projects can show a live website, a video, or a locally bundled repository README with an annotated file list.
+- Field Notes with photo-backed documents and a locally saved collection
 - Photography arranged as clipped physical stacks with swipe and button controls
-- Static service spine with a connected cable, mounted section readout, and restrained sound
+- The fan rocker controls simulated cabinet cooling. A thermal trip holds the diagnostic until the cabinet cools.
+- The Lights rocker switches the entire rack between light and dark modes.
 - Reduced-motion, forced-colors, keyboard, and screen-reader support
 
 ## Architecture

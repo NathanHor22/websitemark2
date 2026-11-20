@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 125" fill="none">
+  <title>Articulated service gripper</title>
+  <!-- The sweep and centre lines register the tool in its open position. -->
+  <g stroke="#908e87" stroke-width=".8" opacity=".62">
+    <path d="M31 69a58 58 0 0 1 96-52m15 25a58 58 0 0 1-85 69" stroke-dasharray="10 3 2 3"/>
+    <path d="m4 85 171-43M72 8l28 110" stroke-dasharray="8 3 1 3"/>
+    <path d="M18 15h8m-4-4v8m130 88h8m-4-4v8"/>
+  </g>
+  <g transform="rotate(-14 90 62)" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Machined wrist and rear mounting collar. -->
+    <g fill="#2b2a29" stroke="#b0ada4" stroke-width="1.6">
+      <path d="M10 48h8l4 5v26l-4 4h-8l-3-4V52z"/>
+      <path d="M19 54h30l9-8h12v34H56l-7-7H19z"/>
+      <path d="M26 52h5v24h-5z"/>
+      <path d="M14 49v32m21-24h13m-13 13h13" fill="none" stroke-width="1"/>
+    </g>
+
+    <!-- Jaw links are articulated independently around the two pins. -->
+    <g stroke="#cecbc1" stroke-width="1.9" fill="#2b2a29">
+      <path d="m84 47 24-24 10-4h24l19 14 3 13h-8l-7-8-12-6h-17l-20 22z"/>
+      <path d="m84 73 16-7 20 22h17l12-6 7-8h8l-3 13-19 14h-24l-10-4z"/>
+    </g>
+    <g stroke="#908e87" stroke-width="1.1">
+      <path d="m100 42 13-14 7-3h19l16 10m-55 43 13 14 7 3h19l16-10"/>
+      <path d="m137 32 4-7m-4 63 4 7"/>
+      <path d="m153 40 7-3m-6 6 7-3m-8 40 7 3m-6-6 7 3"/>
+    </g>
+
+    <!-- Split gearbox cheek, bearing caps and longitudinal control wiring. -->
+    <path d="m52 49 11-10h26l11 5v9l-8 7 8 7v10l-11 5H63L52 72z"
+          fill="#2b2a29" stroke="#c0bdb3" stroke-width="1.9"/>
+    <path d="m59 49 7-6h13m-20 30 7 5h13m-7-27v19m4-16v13"
+          stroke="#908e87" stroke-width="1.1"/>
+    <g stroke="#cecbc1" fill="#3e3d3a">
+      <circle cx="88" cy="49" r="6.4" stroke-width="1.7"/>
+      <circle cx="88" cy="72" r="6.4" stroke-width="1.7"/>
+      <circle cx="88" cy="49" r="2.4" stroke-width="1.1"/>
+      <circle cx="88" cy="72" r="2.4" stroke-width="1.1"/>
+    </g>
+    <g stroke="#b0ada4" stroke-width="1.35">
+      <path d="M17 60h29c6 0 8-5 14-5h7"/>
+      <path d="M17 64h30c6 0 9-5 14-5h6"/>
+    </g>
+    <path d="M39 59v6m4-6v6" stroke="#807e77" stroke-width="1.4"/>
+  </g>
+</svg>

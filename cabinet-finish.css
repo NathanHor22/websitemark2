@@ -1,0 +1,105 @@
+/* Original powder-coat relief, worn paint edges, and two differently seized screws. */
+@media (forced-colors: none) {
+  :root {
+    --case-enamel: url("./img/material/fired-enamel.webp");
+    --case-wear: url("./img/material/chipped-lip.webp");
+    --case-screw: url("./img/material/slotted-screw.webp");
+    --case-screw-seized: url("./img/material/oxidized-screw.webp");
+  }
+
+  .machine-grain { display: none; }
+
+  .machine-status {
+    background-image: var(--case-wear), var(--case-enamel);
+    background-repeat: no-repeat, repeat;
+    background-position: 71% -1px, 19px 3px;
+    background-size: 31% 20px, 149px 149px;
+  }
+
+  /* The small mounting flanges outside the glass stay visible in the phone rack. */
+  .machine-status::before,
+  .machine-status::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 10px;
+    pointer-events: none;
+    background: var(--case-screw-seized) center top 1px / 22px auto no-repeat;
+  }
+
+  .machine-status::before { left: 0; }
+  .machine-status::after {
+    right: 0;
+    background-image: var(--case-screw);
+    background-position: center top 4px;
+    background-size: 20px auto;
+  }
+
+  .rack-plenum {
+    background-image: var(--case-wear), var(--case-wear), var(--case-enamel);
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: min(44%, 320px) 26px, 27% 17px, 157px 157px;
+    background-position: left -38px top -2px, right 8% bottom -14px, 18% 11%;
+  }
+
+  .rack-plenum::before,
+  .rack-plenum::after,
+  .identity-terminal::before,
+  .identity-terminal::after {
+    border: 0;
+    border-radius: 0;
+    transform: none;
+    box-shadow: none;
+    pointer-events: none;
+    background: var(--case-screw-seized) center top / 100% auto no-repeat;
+  }
+
+  .rack-plenum::before { left: -1px; top: 8%; width: 32px; height: 92%; }
+  .rack-plenum::after {
+    right: 2px;
+    top: 18%;
+    width: 27px;
+    height: 82%;
+    background-image: var(--case-screw);
+  }
+
+  .identity-terminal {
+    background-image: var(--case-wear), var(--case-wear), var(--case-enamel);
+    background-size: min(74%, 290px) 24px, 36% 18px, 139px 139px;
+    background-position: left -23px top -1px, right 9% bottom -15px, 37px 11px;
+    background-repeat: no-repeat, no-repeat, repeat;
+  }
+
+  .identity-terminal::before { top: 0; left: -3px; width: 28px; height: 47px; }
+  .identity-terminal::after {
+    top: 0;
+    right: 9px;
+    width: 26px;
+    height: 43px;
+    background-image: var(--case-screw);
+  }
+
+  .contact-console {
+    background: var(--case-wear) 90% -1px / min(43%, 265px) 19px no-repeat,
+      var(--case-enamel) 27px 11px / 145px 145px repeat,
+      var(--cabinet-frame);
+  }
+
+  /* Bolt heads, oxide trails and edge chips travel with the stamped door leaves. */
+  .blast-door__leaf::before {
+    background:
+      var(--case-screw-seized) left -1px top 2px / 34px auto no-repeat,
+      var(--case-screw) right 2px top 4px / 28px auto no-repeat,
+      var(--case-screw) left 4px bottom -27px / 28px auto no-repeat,
+      var(--case-screw-seized) right -1px bottom -32px / 34px auto no-repeat,
+      var(--case-wear) 24% -1px / 62% 28px no-repeat,
+      repeating-linear-gradient(0deg, #1e1d1c 0 3px, #807e77 3px 4px, transparent 4px 8px) 14% 88% / 47% 8% no-repeat,
+      var(--case-enamel) 31px 11px / 168px 168px repeat,
+      linear-gradient(145deg, transparent 0 53%, #3e3d3a 53.1% 53.5%, #706e69 53.6% 53.9%, transparent 54%),
+      linear-gradient(120deg, #706e69, #54534f 50%, #3e3d3a);
+  }
+
+  .blast-door__leaf--right::before {
+    background-position: left 1px top 5px, right 4px top 0, left 4px bottom -27px, right 1px bottom -32px, 84% -4px, 14% 88%, 63px 56px, center, center;
+  }
+}

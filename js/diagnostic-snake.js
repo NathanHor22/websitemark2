@@ -1,10 +1,9 @@
 const colors = {
-  paper: '#c7c1a9',
-  paperLight: '#ddd7bf',
-  graphite: '#292824',
-  graphiteSoft: '#5f5b50',
-  grid: 'rgba(41, 40, 36, 0.17)',
-  amber: '#a96543'
+  glass: '#1e1d1c',
+  phosphor: '#d9d6cb',
+  rim: '#807e77',
+  grid: 'rgba(206, 203, 193, 0.15)',
+  amber: '#c3b38e'
 };
 
 const GRID = 28;
@@ -19,6 +18,8 @@ export function initDiagnosticSnake(options = {}) {
   const exitButton = document.querySelector('[data-diagnostic-exit]');
   const screenLabel = terminal?.querySelector('.identity-terminal__screen-label span');
   const screenValue = terminal?.querySelector('.identity-terminal__screen-label b');
+  const portraitLabel = screenLabel?.textContent;
+  const portraitValue = screenValue?.textContent;
   const frequencyReadout = terminal?.querySelector('[data-diagnostic-frequency]');
   if (!canvas || !terminal || !portrait || !startButton || !exitButton) return () => {};
 
@@ -36,6 +37,7 @@ export function initDiagnosticSnake(options = {}) {
   let queuedDirection = { x: 1, y: 0 };
   let food = { x: 20, y: 14 };
   let score = 0;
+  let overheated = Boolean(document.querySelector('[data-rack-services].has-thermal-fault'));
   let speed = START_SPEED;
   let lastStep = 0;
   let animationFrame = 0;
@@ -104,7 +106,7 @@ export function initDiagnosticSnake(options = {}) {
 
   const drawGrid = () => {
     const { cell, offsetX, offsetY } = cellMetrics();
-    context.fillStyle = colors.paper;
+    context.fillStyle = colors.glass;
     context.fillRect(0, 0, canvasWidth, canvasHeight);
     context.strokeStyle = colors.grid;
     context.lineWidth = Math.max(1, canvasWidth / 900);
@@ -119,7 +121,7 @@ export function initDiagnosticSnake(options = {}) {
     }
     context.stroke();
 
-    context.strokeStyle = colors.graphiteSoft;
+    context.strokeStyle = colors.rim;
     context.strokeRect(offsetX + 0.5, offsetY + 0.5, cell * GRID - 1, cell * GRID - 1);
   };
 
@@ -128,7 +130,7 @@ export function initDiagnosticSnake(options = {}) {
     const { cell, offsetX, offsetY } = cellMetrics();
 
     if (!portraitPixels.length) {
-      context.fillStyle = colors.graphite;
+      context.fillStyle = colors.phosphor;
       context.globalAlpha = visibility * 0.72;
       context.beginPath();
       context.arc(offsetX + cell * 14, offsetY + cell * 11.2, cell * 6.2, 0, Math.PI * 2);
@@ -142,7 +144,7 @@ export function initDiagnosticSnake(options = {}) {
       const threshold = 0.21 + ((pixel.x * 7 + pixel.y * 13 + index) % 9) * 0.055;
       if (pixel.strength < threshold) return;
       context.globalAlpha = Math.min(0.94, pixel.strength + 0.16) * visibility;
-      context.fillStyle = index % 19 === 0 ? colors.amber : colors.graphite;
+      context.fillStyle = index % 19 === 0 ? colors.amber : colors.phosphor;
       const inset = cell * (pixel.strength > 0.62 ? 0.08 : 0.18);
       context.fillRect(
         offsetX + pixel.x * cell + inset,
@@ -160,7 +162,7 @@ export function initDiagnosticSnake(options = {}) {
 
     snake.forEach((segment, index) => {
       const inset = index === 0 ? cell * 0.08 : cell * 0.13;
-      context.fillStyle = index === 0 ? colors.amber : colors.graphite;
+      context.fillStyle = index === 0 ? colors.amber : colors.phosphor;
       context.fillRect(
         offsetX + segment.x * cell + inset,
         offsetY + segment.y * cell + inset,
@@ -215,13 +217,13 @@ export function initDiagnosticSnake(options = {}) {
       const size = cell * (0.18 + local * (pixel.strength > 0.62 ? 0.74 : 0.58));
 
       context.globalAlpha = Math.min(0.96, pixel.strength + 0.2) * clamp(local * 1.45);
-      context.fillStyle = pixelIndex % 23 === 0 ? colors.amber : colors.graphite;
+      context.fillStyle = pixelIndex % 23 === 0 ? colors.amber : colors.phosphor;
       context.fillRect(offsetX + x * cell - size / 2, offsetY + y * cell - size / 2, size, size);
     });
 
     if (progress < 0.18) {
       context.globalAlpha = (0.18 - progress) * 1.9;
-      context.fillStyle = colors.graphite;
+      context.fillStyle = colors.phosphor;
       for (let index = 0; index < 72; index += 1) {
         const x = (Math.sin(index * 91.7 + progress * 800) * 0.5 + 0.5) * canvasWidth;
         const y = (Math.cos(index * 47.3 + progress * 530) * 0.5 + 0.5) * canvasHeight;
@@ -232,31 +234,33 @@ export function initDiagnosticSnake(options = {}) {
     if (progress > 0.82) {
       const band = clamp((progress - 0.82) / 0.18);
       context.globalAlpha = Math.sin(band * Math.PI) * 0.32;
-      context.fillStyle = colors.paperLight;
+      context.fillStyle = colors.phosphor;
       context.fillRect(0, canvasHeight * band - cell, canvasWidth, cell * 1.5);
     }
     context.globalAlpha = 1;
   };
 
-  const drawGameOver = () => {
+  const drawStatus = (title, instruction) => {
     drawGrid();
     drawSnake(0.34);
-    context.fillStyle = 'rgba(216, 210, 185, 0.91)';
+    context.fillStyle = colors.glass;
     context.fillRect(canvasWidth * 0.12, canvasHeight * 0.38, canvasWidth * 0.76, canvasHeight * 0.24);
-    context.strokeStyle = colors.graphite;
+    context.strokeStyle = colors.phosphor;
     context.strokeRect(canvasWidth * 0.12, canvasHeight * 0.38, canvasWidth * 0.76, canvasHeight * 0.24);
-    context.fillStyle = colors.graphite;
+    context.fillStyle = colors.phosphor;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.font = '700 ' + Math.max(12, canvasWidth * 0.041) + 'px "IBM Plex Mono", monospace';
-    context.fillText('DIAGNOSTIC HALTED', canvasWidth / 2, canvasHeight * 0.47);
+    context.fillText(title, canvasWidth / 2, canvasHeight * 0.47, canvasWidth * 0.7);
     context.font = '400 ' + Math.max(9, canvasWidth * 0.022) + 'px "IBM Plex Mono", monospace';
-    context.fillText('SCORE ' + String(score).padStart(3, '0') + ' / RESTART OR EXIT', canvasWidth / 2, canvasHeight * 0.55);
+    context.fillText('SCORE ' + String(score).padStart(3, '0') + ' / ' + instruction, canvasWidth / 2, canvasHeight * 0.55, canvasWidth * 0.7);
   };
 
   const draw = () => {
     if (!canvasWidth || !canvasHeight) return;
-    if (state === 'morph-in') {
+    if (overheated && state !== 'idle' && state !== 'morph-out') {
+      drawStatus('COOLING INTERLOCK', 'COOL CABINET WITH FANS');
+    } else if (state === 'morph-in') {
       const progress = Math.min(1, (performance.now() - morphStart) / (reducedMotion ? 1 : 470));
       drawPortrait(1 - progress);
       drawSnake(progress);
@@ -269,7 +273,7 @@ export function initDiagnosticSnake(options = {}) {
       drawGrid();
       drawSnake();
     } else if (state === 'gameover') {
-      drawGameOver();
+      drawStatus('DIAGNOSTIC HALTED', 'RESTART OR EXIT');
     } else {
       drawPortrait();
     }
@@ -310,31 +314,35 @@ export function initDiagnosticSnake(options = {}) {
     portrait.hidden = active;
     exitButton.hidden = !active;
     exitButton.disabled = state === 'morph-out';
-    startButton.disabled = state === 'morph-out';
+    startButton.disabled = overheated || state === 'morph-out';
 
     if (state === 'running' || state === 'morph-in' || state === 'morph-out' || state === 'paused') {
       startButton.hidden = true;
-    } else if (state === 'gameover') {
-      startButton.hidden = false;
-      startButton.textContent = 'Restart diagnostic';
     } else {
       startButton.hidden = false;
-      startButton.textContent = 'Run diagnostic';
+      startButton.textContent = overheated ? 'Cooling interlock' : state === 'gameover' ? 'Restart diagnostic' : 'Run diagnostic';
     }
 
     if (screenLabel) {
-      screenLabel.textContent = state === 'morph-out' ? 'Reconstructing video memory' : (active ? 'Snake diagnostic' : 'Subject acquired');
+      if (state === 'morph-out') screenLabel.textContent = 'Reconstructing video memory';
+      else if (overheated) screenLabel.textContent = 'Cooling interlock';
+      else if (state === 'paused') screenLabel.textContent = 'Diagnostic paused';
+      else screenLabel.textContent = active ? 'Snake diagnostic' : portraitLabel;
     }
     if (screenValue) {
-      screenValue.textContent = state === 'morph-out' ? 'FRAME-000%' : (active ? 'SCORE-' + String(score).padStart(3, '0') : 'NH-0201');
+      if (state === 'morph-out') screenValue.textContent = 'FRAME-000%';
+      else if (active) screenValue.textContent = 'SCORE-' + String(score).padStart(3, '0');
+      else screenValue.textContent = overheated ? 'Waiting for cooling' : portraitValue;
     }
-    if (frequencyReadout && state !== 'morph-out') frequencyReadout.textContent = active ? String(11.82 + score * 0.17).padStart(6, '0') + ' kHz' : '02.010 MHz';
+    if (frequencyReadout && state !== 'morph-out') {
+      frequencyReadout.textContent = overheated ? 'HOLD' : active ? String(11.82 + score * 0.17).padStart(6, '0') + ' kHz' : '02.010 MHz';
+    }
   };
 
   const gameOver = () => {
     state = 'gameover';
     syncControls();
-    drawGameOver();
+    draw();
   };
 
   const step = () => {
@@ -380,7 +388,7 @@ export function initDiagnosticSnake(options = {}) {
         syncControls();
         terminal.classList.add('is-video-restored');
         window.setTimeout(() => terminal.classList.remove('is-video-restored'), 180);
-        if (returnFocusAfterExit) startButton.focus({ preventScroll: true });
+        if (returnFocusAfterExit) restoreControlFocus();
         returnFocusAfterExit = false;
       }
     } else if (state === 'running') {
@@ -399,6 +407,7 @@ export function initDiagnosticSnake(options = {}) {
   };
 
   const start = () => {
+    if (overheated || (state !== 'idle' && state !== 'gameover')) return;
     window.cancelAnimationFrame(animationFrame);
     resetGame();
     state = reducedMotion ? 'running' : 'morph-in';
@@ -412,6 +421,11 @@ export function initDiagnosticSnake(options = {}) {
     canvas.focus({ preventScroll: true });
   };
 
+  const restoreControlFocus = () => {
+    const control = overheated ? document.querySelector('[data-rack-fan-switch]') : startButton;
+    control?.focus({ preventScroll: true });
+  };
+
   const exit = (restoreFocus = true, immediate = false) => {
     if (state === 'idle') return;
     window.cancelAnimationFrame(animationFrame);
@@ -420,7 +434,7 @@ export function initDiagnosticSnake(options = {}) {
     morphStart = performance.now();
     syncControls();
     if (state === 'idle') {
-      if (restoreFocus) startButton.focus({ preventScroll: true });
+      if (restoreFocus) restoreControlFocus();
       returnFocusAfterExit = false;
     } else {
       animationFrame = window.requestAnimationFrame(loop);
@@ -428,7 +442,7 @@ export function initDiagnosticSnake(options = {}) {
   };
 
   const queue = next => {
-    if (state !== 'running') return;
+    if (state !== 'running' || overheated) return;
     if (next.x === -direction.x && next.y === -direction.y) return;
     queuedDirection = next;
   };
@@ -462,13 +476,13 @@ export function initDiagnosticSnake(options = {}) {
 
     if (event.key === ' ' && (state === 'running' || state === 'paused')) {
       event.preventDefault();
+      if (overheated || event.repeat) return;
       state = state === 'running' ? 'paused' : 'running';
+      syncControls();
       if (state === 'running') {
-        if (screenLabel) screenLabel.textContent = 'Snake diagnostic';
         lastStep = performance.now();
         animationFrame = window.requestAnimationFrame(loop);
       } else {
-        if (screenLabel) screenLabel.textContent = 'Diagnostic paused';
         window.cancelAnimationFrame(animationFrame);
         draw();
       }
@@ -497,15 +511,20 @@ export function initDiagnosticSnake(options = {}) {
     else queue({ x: 0, y: Math.sign(dy) });
   };
 
-  const onVisibility = () => {
-    if (document.hidden && state === 'running') {
-      state = 'paused';
-      window.cancelAnimationFrame(animationFrame);
-    } else if (!document.hidden && state === 'paused') {
-      state = 'running';
+  const reconcileClock = () => {
+    window.cancelAnimationFrame(animationFrame);
+    if (document.hidden || state === 'idle') return;
+    if (state === 'morph-out' || (!overheated && (state === 'running' || state === 'morph-in'))) {
       lastStep = performance.now();
       animationFrame = window.requestAnimationFrame(loop);
-    }
+    } else draw();
+  };
+
+  const onThermalChange = event => {
+    overheated = event.detail.fault;
+    if (overheated && state === 'morph-in') state = 'running';
+    syncControls();
+    reconcileClock();
   };
 
   const onSectionChange = event => {
@@ -519,8 +538,9 @@ export function initDiagnosticSnake(options = {}) {
   exitButton.addEventListener('click', onExitClick);
   document.addEventListener('machine:diagnosticrequest', onDiagnosticRequest);
   document.addEventListener('machine:sectionchange', onSectionChange);
-  document.addEventListener('keydown', onKeyDown);
-  document.addEventListener('visibilitychange', onVisibility);
+  canvas.addEventListener('keydown', onKeyDown);
+  document.addEventListener('machine:thermalchange', onThermalChange);
+  document.addEventListener('visibilitychange', reconcileClock);
   canvas.addEventListener('touchstart', onTouchStart, { passive: true });
   canvas.addEventListener('touchend', onTouchEnd, { passive: true });
   window.addEventListener('resize', resize);
@@ -531,8 +551,9 @@ export function initDiagnosticSnake(options = {}) {
     exitButton.removeEventListener('click', onExitClick);
     document.removeEventListener('machine:diagnosticrequest', onDiagnosticRequest);
     document.removeEventListener('machine:sectionchange', onSectionChange);
-    document.removeEventListener('keydown', onKeyDown);
-    document.removeEventListener('visibilitychange', onVisibility);
+    canvas.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('machine:thermalchange', onThermalChange);
+    document.removeEventListener('visibilitychange', reconcileClock);
     canvas.removeEventListener('touchstart', onTouchStart);
     canvas.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('resize', resize);

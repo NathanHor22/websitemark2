@@ -1,4 +1,9 @@
 import { initDiagnosticSnake } from './js/diagnostic-snake.js';
+import { initRackServices } from './js/rack-services.js';
+import { initProjectGlobe } from './js/project-globe.js';
+import { initRepositoryReader } from './js/repository-reader.js';
+import gameReadme from './src/repository-readmes/gamefrontendskills.html?raw';
+import hardwareReadme from './src/repository-readmes/hardwareagent.html?raw';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -6,11 +11,11 @@ const qs = (selector, scope = document) => scope.querySelector(selector);
 const qsa = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
 const safeStorage = {
-  get(key, fallback = null) {
+  get(key) {
     try {
-      return window.localStorage.getItem(key) ?? fallback;
+      return window.localStorage.getItem(key);
     } catch {
-      return fallback;
+      return null;
     }
   },
   set(key, value) {
@@ -170,22 +175,41 @@ function initBootSequence() {
   after(release, duration);
 }
 
-function initClock() {
+function initTerminalStrip() {
   const output = qs('[data-clock]');
-  if (!output) return;
+  const readouts = qs('.terminal-strip__readouts');
+  const scan = qs('.terminal-strip__scan');
+  const format = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    hour12: false, timeZone: 'Asia/Kuala_Lumpur'
+  });
 
   const render = () => {
-    output.textContent = new Intl.DateTimeFormat('en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-      timeZone: 'Asia/Kuala_Lumpur'
-    }).format(new Date());
+    const time = format.format(new Date());
+    output.textContent = time;
+    output.dateTime = time;
   };
-
   render();
   window.setInterval(render, 1000);
+
+  // The register updates under the interlock. Only this strip loses sync.
+  document.addEventListener('machine:sectionchange', () => {
+    if (!document.body.classList.contains('is-switching-section') || reducedMotion.matches || !readouts.animate) return;
+    for (const node of [readouts, scan]) node.getAnimations().forEach(animation => animation.cancel());
+    const timing = { duration: 170, easing: 'steps(1, end)' };
+    readouts.animate([
+      { transform: 'translateX(-2px)', textShadow: '3px 0 #a09e96' },
+      { transform: 'translateX(2px)', textShadow: '-2px 0 #807e77', offset: .23 },
+      { transform: 'none', textShadow: 'none', offset: .48 },
+      { transform: 'translateX(1px)', offset: .64 },
+      { transform: 'none', textShadow: 'none' }
+    ], timing);
+    scan.animate([
+      { opacity: .8, transform: 'translateY(-19%)' },
+      { opacity: .55, transform: 'translateY(18%)', offset: .36 },
+      { opacity: 0, transform: 'translateY(26%)' }
+    ], timing);
+  });
 }
 
 function initRoleReadout() {
@@ -261,59 +285,17 @@ function initRoleReadout() {
   resume();
 }
 
-function initSound() {
-  const button = qs('[data-sound-toggle]');
-  if (!button) return { tick() {} };
-
-  let enabled = safeStorage.get('nh-machine-sound', 'off') === 'on';
-  let context;
-
-  const sync = () => {
-    button.setAttribute('aria-pressed', String(enabled));
-    button.setAttribute('aria-label', enabled ? 'Turn interface sound off' : 'Turn interface sound on');
-    button.classList.toggle('is-on', enabled);
-  };
-
-  const tick = (frequency = 110, length = 0.035, volume = 0.028) => {
-    if (!enabled) return;
-    context ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (context.state === 'suspended') context.resume();
-
-    const oscillator = context.createOscillator();
-    const gain = context.createGain();
-    const now = context.currentTime;
-    oscillator.type = 'square';
-    oscillator.frequency.setValueAtTime(frequency, now);
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + length);
-    oscillator.connect(gain);
-    gain.connect(context.destination);
-    oscillator.start(now);
-    oscillator.stop(now + length);
-  };
-
-  button.addEventListener('click', () => {
-    enabled = !enabled;
-    safeStorage.set('nh-machine-sound', enabled ? 'on' : 'off');
-    sync();
-    if (enabled) tick(92, 0.07, 0.04);
-  });
-
-  sync();
-  return { tick };
-}
-
-function initSectionController(sound) {
+function initSectionController() {
   const sections = qsa('.rack-section');
   const controls = qsa('[data-section-target]');
-  const currentCode = qs('[data-current-code]');
   const currentLabel = qs('[data-current-section]');
   const srStatus = qs('[data-sr-status]');
+  const door = qs('[data-blast-door]');
   const root = document.documentElement;
   let currentIndex = -1;
   let pendingIndex = -1;
   let navigationVersion = 0;
-  let plateAnimation = null;
+  let doorAnimation = null;
 
   if (!sections.length) return;
 
@@ -325,16 +307,25 @@ function initSectionController(sound) {
     root.style.setProperty('--screen-progress', String(index / Math.max(1, sections.length - 1)));
   };
 
-  const readPlatePose = section => {
-    const style = window.getComputedStyle(section);
-    return { transform: style.transform, opacity: style.opacity };
+  // Both leaves, the deadbolt and its indicator share this physical position.
+  // Retargeting samples the current stroke before cancelling the obsolete path.
+  const stopDoor = () => {
+    const position = doorAnimation ? Number(window.getComputedStyle(door).getPropertyValue('--door-cycle')) : 0;
+    doorAnimation?.cancel();
+    doorAnimation = null;
+    return position;
   };
 
-  // A new request samples the moving plate before cancelling its previous path.
-  // Version checks keep an interrupted withdrawal from activating an old target.
-  const movePlate = async (section, keyframes, options, version) => {
-    const animation = section.animate(keyframes, { fill: 'both', ...options });
-    plateAnimation = animation;
+  const moveDoor = async (from, to, version) => {
+    const hold = from === 1 && to === 0 ? 160 : 0;
+    const duration = Math.max(1, Math.abs(to - from) * (to ? 430 : 340)) + hold;
+    const easing = to ? 'cubic-bezier(.45,.03,.3,1)' : 'cubic-bezier(.42,0,.25,1)';
+    const start = { '--door-cycle': from, easing };
+    const keyframes = [start];
+    if (hold) keyframes.push({ ...start, offset: hold / duration });
+    keyframes.push({ '--door-cycle': to });
+    const animation = door.animate(keyframes, { duration, fill: 'both' });
+    doorAnimation = animation;
     try {
       await animation.finished;
     } catch {
@@ -343,14 +334,10 @@ function initSectionController(sound) {
     return version === navigationVersion;
   };
 
-  const clearPlateAnimation = () => {
-    plateAnimation?.cancel();
-    plateAnimation = null;
-  };
-
   const finishNavigation = (index, version) => {
     if (version !== navigationVersion) return;
-    clearPlateAnimation();
+    doorAnimation?.cancel();
+    doorAnimation = null;
     pendingIndex = -1;
     document.body.classList.remove('is-switching-section');
     document.dispatchEvent(new CustomEvent('machine:navigationend', {
@@ -386,7 +373,6 @@ function initSectionController(sound) {
 
     const code = next.dataset.sectionCode ?? String(index).padStart(2, '0');
     const label = next.dataset.sectionLabel ?? next.id;
-    if (currentCode) currentCode.textContent = code;
     if (currentLabel) currentLabel.textContent = label;
     if (source !== 'initial' && srStatus) srStatus.textContent = label + ' section';
 
@@ -406,23 +392,16 @@ function initSectionController(sound) {
     if (historyMode === 'push' && window.location.hash !== href) history.pushState({ section: id }, '', href);
     if (historyMode === 'replace') history.replaceState({ section: id }, '', href);
 
-    if (targetIndex === pendingIndex) return;
-    if (targetIndex === currentIndex && pendingIndex < 0) {
-      if (historyMode !== 'none') sound.tick(62, 0.025, 0.015);
-      return;
-    }
+    if (targetIndex === pendingIndex || (targetIndex === currentIndex && pendingIndex < 0)) return;
 
     const version = ++navigationVersion;
-    const current = sections[currentIndex];
-    const pose = current ? readPlatePose(current) : null;
-    clearPlateAnimation();
+    const position = stopDoor();
     pendingIndex = targetIndex;
     selectDestination(targetIndex);
 
-    sound.tick(76, 0.045, 0.025);
     document.dispatchEvent(new CustomEvent('machine:navigationstart', { detail: { id } }));
 
-    if (reducedMotion.matches || !current || typeof current.animate !== 'function') {
+    if (reducedMotion.matches || typeof door?.animate !== 'function' || typeof CSS.registerProperty !== 'function') {
       activate(targetIndex);
       finishNavigation(targetIndex, version);
       return;
@@ -430,37 +409,17 @@ function initSectionController(sound) {
 
     document.body.classList.add('is-switching-section');
 
-    // Returning to the visible section simply docks it from its current pose.
-    if (targetIndex === currentIndex) {
-      const docked = await movePlate(current, [pose, { transform: 'translateY(0)', opacity: 1 }], {
-        duration: 180,
-        easing: 'cubic-bezier(0.2, 0.8, 0.25, 1)'
-      }, version);
-      if (docked) finishNavigation(targetIndex, version);
-      return;
+    let openingFrom = position;
+    if (targetIndex !== currentIndex) {
+      if (position < 1 && !await moveDoor(position, 1, version)) return;
+      activate(targetIndex);
+      if (version !== navigationVersion) return;
+      // Opening starts in the same frame the fully closed animation is released.
+      doorAnimation?.cancel();
+      openingFrom = 1;
     }
-
-    const direction = targetIndex > currentIndex ? 1 : -1;
-    const withdrawn = await movePlate(current, [pose, {
-      transform: `translateY(${-direction * 14}px)`,
-      opacity: 0
-    }], {
-      duration: Math.max(55, 145 * Number(pose.opacity)),
-      easing: 'cubic-bezier(0.55, 0.05, 0.8, 0.45)'
-    }, version);
-    if (!withdrawn) return;
-
-    clearPlateAnimation();
-    activate(targetIndex);
-    const docked = await movePlate(target, [
-      { transform: `translateY(${direction * 20}px)`, opacity: 0, offset: 0 },
-      { transform: `translateY(${-direction * 1}px)`, opacity: 1, offset: 0.84 },
-      { transform: 'translateY(0)', opacity: 1, offset: 1 }
-    ], {
-      duration: 255,
-      easing: 'cubic-bezier(0.16, 0.72, 0.25, 1)'
-    }, version);
-    if (docked) finishNavigation(targetIndex, version);
+    if (openingFrom && !await moveDoor(openingFrom, 0, version)) return;
+    finishNavigation(targetIndex, version);
   };
 
   controls.forEach(control => {
@@ -500,7 +459,6 @@ function initSectionController(sound) {
     if (!event.matches || pendingIndex < 0) return;
     const targetIndex = pendingIndex;
     const version = ++navigationVersion;
-    clearPlateAnimation();
     activate(targetIndex);
     finishNavigation(targetIndex, version);
   });
@@ -513,356 +471,235 @@ function initSectionController(sound) {
 
 const projectRecords = {
   synapze: {
-    code: 'REC—01',
     title: 'Synapze Website Rebuild',
-    award: 'Production system · Creative technology',
     mode: 'live',
     liveUrl: 'https://www.synapzemy.com/',
     repository: 'https://github.com/NathanHor22/Synapze-testing-site-pre-prod',
-    objective: "Rebuild Synapze's public website around clear discovery and purposeful event storytelling.",
-    system: 'A responsive production site with answer-engine optimisation and location integrations.',
-    result: "A live production platform supporting Synapze's projects, services and regional presence.",
-    tags: ['AEO', 'Maps API', 'Web']
+    description: "Synapze's public website brings its events and projects together, with location maps and pages designed for answer-engine search."
   },
   jaga: {
-    code: 'REC—02',
     title: 'Jaga',
-    award: 'Top 3 · OpenAI Build Week',
     mode: 'live',
     liveUrl: 'https://jagacare.vercel.app/',
     repository: 'https://github.com/NathanHor22/codex-hackathon',
-    objective: "Help people assess suspicious calls and messages across Malaysia's language landscape.",
-    system: 'A five-language scam-detection assistant paired with an accessible ESP32-S3 hardware companion.',
-    result: 'Placed Top 3 at OpenAI Build Week and deployed as a live browser demonstration.',
-    tags: ['Safety AI', 'Multilingual', 'ESP32-S3']
+    description: "Jaga helps people in Malaysia check suspicious calls and messages in five languages. Built with an ESP32-S3 companion, it placed in the top three at OpenAI Build Week."
   },
   afa: {
-    code: 'REC—03',
     title: 'AFA Tunnel WebAR',
-    award: 'Live WebAR experience · AFA Tunnel',
     mode: 'live',
     liveUrl: 'https://afa-tunnel-webarexperience.vercel.app/',
-    objective: 'Turn the AFA Tunnel project into an explorable browser-based augmented-reality experience.',
-    system: 'A mobile-first WebAR application delivered through the browser without a separate native app.',
-    result: 'Deployed as a live experience for direct access on compatible mobile devices.',
-    tags: ['WebAR', 'Immersive', 'Mobile']
+    description: "Visitors can explore the AFA Tunnel in augmented reality using their phone's browser, with no app to install."
   },
-  gallery: {
-    code: 'REC—04',
-    title: 'Synapze Interactive Gallery',
-    award: 'Interactive installation · Offline-first computer vision',
+  'tomato-riot': {
+    title: 'Tomato Riot',
     mode: 'live',
-    liveUrl: 'https://synapze-interactive-gallery.vercel.app/',
-    embeddable: false,
-    objective: 'Create physical-feeling gallery games controlled with hand gestures instead of dedicated sensors.',
-    system: 'MediaPipe and OpenCV tracking drive Python and Pygame bird-flight and slingshot experiences through a standard webcam.',
-    result: 'A webcam-only, Kinect-free gallery designed to keep processing as offline as possible.',
-    tags: ['MediaPipe', 'OpenCV', 'Pygame']
+    liveUrl: 'https://ar-hunger-games.vercel.app/',
+    repository: 'https://github.com/NathanHor22/AR-hunger-games',
+    description: "Scan a room QR code with up to seven friends. Tap a rival in your camera view to throw a tomato, then aim for fresh spots to score before the 90-second round ends."
   },
-  purrmit: {
-    code: 'REC—05',
-    title: 'Purrmit',
-    award: 'Top 3 Finalist · Healthcare Operations',
-    mode: 'live',
-    liveUrl: 'https://purrmit.lovable.app/',
-    repository: 'https://github.com/NathanHor22/Purrmit_Your-GL-Copilot',
-    objective: 'Reduce guarantee-letter clearing and reconciliation friction in hospital operations.',
-    system: 'An agentic AI healthcare copilot designed around the actual guarantee-letter workflow.',
-    result: 'Placed Top 3 out of 47 teams at the Lovable Vibeathon KL at AWS Malaysia.',
-    tags: ['Agentic AI', 'Healthcare', 'Automation']
+  'game-frontend-skills': {
+    title: 'Game Frontend Skills',
+    mode: 'repository',
+    repository: 'https://github.com/NathanHor22/gamefrontendskills',
+    description: "A skill for Claude Code and Codex that turns game UI research into website interactions. Its Print Room demo lets you pull a two-colour print and save it as a PNG.",
+    readme: gameReadme,
+    files: [
+      ['skills/game-ui-frontend/SKILL.md', 'Guides the agent through researching a game, designing the interface and testing how it behaves.'],
+      ['skills/game-ui-frontend/references/art-direction.md', 'Shows how to turn a visitor’s goal into layout, controls and transitions.'],
+      ['skills/game-ui-frontend/references/research/title-screens.md', 'Studies how game title screens invite the first input and respond to selection.'],
+      ['skills/game-ui-frontend/templates/print-room.html', 'Runs the interactive print workshop, from choosing inks to exporting the finished print.']
+    ]
   },
   persephone: {
-    code: 'REC—06',
     title: 'Persephone',
-    award: 'Top 5 · Robotics & Physical AI',
     mode: 'video',
     video: './img/Persephone.mp4',
     autoplay: true,
     poster: './img/employable.png',
-    objective: 'Build a wearable event concierge that gives attendees a persistent personal interface.',
-    system: 'An ESP32-S3 wearable with edge intelligence, an LVGL touchscreen and Agora real-time audio.',
-    result: 'Placed Top 5 in the Robotics & Physical AI track and is presented here as a hardware demonstration.',
-    tags: ['ESP32-S3', 'Edge AI', 'Agora']
+    description: "Persephone is a wearable event concierge built with an ESP32-S3, an LVGL touchscreen and Agora audio. The video shows the hardware that placed in the top five in Robotics & Physical AI."
   },
-  tenun: {
-    code: 'REC—07',
-    title: 'Tenun',
-    award: 'Recorded build · TalentBank CareerOS',
+  'spider-man': {
+    title: 'Spider Swing',
     mode: 'video',
-    video: './img/web/video/Tenun.mp4',
+    video: './img/web/video/spider-man.mp4',
     autoplay: true,
-    poster: './img/Tenun.png',
-    repository: 'https://github.com/NathanHor22/tenun-pre-prod',
-    objective: 'Connect candidate profiles, intelligent job matching and employer workflows in one career platform.',
-    system: 'A full-stack CareerOS with candidate, vacancy and employer dashboard surfaces.',
-    result: 'The backend is currently offline, so the complete interface is retained as a recorded application walkthrough.',
-    tags: ['TypeScript', 'Full-stack', 'CareerOS']
+    poster: './img/web/roster/spider-man.webp',
+    repository: 'https://github.com/NathanHor22/spiderman-mediapipe-game',
+    description: "Make Spider-Man’s web-shooting gesture to catch a building, then release to swing through the city. A webcam tracks your hands as you play."
+  },
+  'hardware-agent': {
+    title: 'Sunday Hardware Agent',
+    mode: 'repository',
+    repository: 'https://github.com/NathanHor22/hardwareagent',
+    description: "Sunday helps plan an electronics build. It looks up board revisions, assigns pins, counts parts and can inspect a still from your workbench camera.",
+    readme: hardwareReadme,
+    files: [
+      ['START-HERE.md', 'Walks through setup, supported boards and examples of projects to try.'],
+      ['data/board-profiles.json', 'Lists the header pins and peripheral capabilities of the Raspberry Pi Pico and two ESP32 development boards.'],
+      ['scripts/engineering.py', 'Assigns GPIO pins, counts support components and calculates values such as LED resistors.'],
+      ['scripts/bench_session.py', 'Tracks workbench sessions, including camera consent and when that consent expires.']
+    ]
   }
 };
 
-function initProjects(sound) {
+function initProjects() {
   const browser = qs('.project-browser');
   if (!browser) return;
 
-  const keys = Object.keys(projectRecords);
-  const buttons = qsa('[data-project]', browser);
+  const stage = qs('.project-index', browser);
+  const buttons = qsa('[data-project]', stage);
+  const workspace = qs('.project-workspace', browser);
+  const bay = qs('.project-bay', browser);
+  const back = qs('[data-project-back]', browser);
+  const title = qs('[data-project-title]', browser);
+  const description = qs('[data-project-description]', browser);
+  const address = qs('[data-project-address]', browser);
+  const source = qs('[data-project-repository]', browser);
   const frame = qs('[data-project-frame]', browser);
   const video = qs('[data-project-video]', browser);
   const play = qs('[data-video-toggle]', browser);
   const reload = qs('[data-project-reload]', browser);
-  const external = qs('[data-project-external]', browser);
-  const externalNotice = qs('[data-project-external-notice]', browser);
-  const shutter = qs('.project-preview__shutter', browser);
-  const mobileBack = qs('[data-project-back]', browser);
-  const projectIndex = qs('.project-index', browser);
-  const mobileProjectView = window.matchMedia('(max-width: 680px)');
-  let current = 0;
-  let busy = false;
+  const reader = qs('[data-project-reader]', browser);
+  const showRepository = initRepositoryReader(reader);
+  const readerTabs = qs('[role="tablist"]', reader);
+  const readmePage = qs('#reader-readme', reader);
+  const screenBar = back.parentElement;
+  const projectHeading = address.parentElement;
+  const navigation = qs('.project-navigation', browser);
+  const mobile = matchMedia('(max-width: 900px), (max-width: 1024px) and (max-height: 520px) and (pointer: coarse)');
+  let selected = null;
   let wantsPlayback = false;
-  let projectsActive = qs('#projects')?.classList.contains('is-active') ?? false;
+  let projectsActive = qs('#projects').classList.contains('is-active');
 
-  const fields = {
-    code: qs('[data-project-code]', browser),
-    state: qs('[data-project-state]', browser),
-    title: qs('[data-project-title]', browser),
-    award: qs('[data-project-award]', browser),
-    objective: qs('[data-project-objective]', browser),
-    system: qs('[data-project-system]', browser),
-    result: qs('[data-project-result]', browser),
-    tags: qs('[data-project-tags]', browser),
-    live: qs('[data-project-live]', browser),
-    repository: qs('[data-project-repository]', browser)
-  };
-
-  const selectedRecord = () => projectRecords[keys[current]];
-
-  const syncPlayButton = () => {
-    const playing = !video.hidden && !video.paused;
-    play?.classList.toggle('is-playing', playing);
-    play?.setAttribute('aria-label', playing ? 'Pause project video' : 'Play project video');
-  };
-
-  const unmountLiveSession = () => {
-    if (!frame) return;
-    frame.dataset.url = '';
-    if (frame.getAttribute('src') !== 'about:blank') frame.src = 'about:blank';
-  };
-
-  const mountLiveSession = record => {
-    if (!frame || record?.mode !== 'live' || record.embeddable === false || !projectsActive || document.hidden) return;
-    if (frame.dataset.url === record.liveUrl) return;
-    fields.state.textContent = 'Remote application / connecting';
-    frame.dataset.url = record.liveUrl;
-    frame.src = record.liveUrl;
-  };
-
-  const configureLink = (link, url, label) => {
-    if (!link) return;
-    link.hidden = !url;
-    if (!url) {
-      link.removeAttribute('href');
-      return;
+  function positionNavigation() {
+    const focused = document.activeElement;
+    const docked = mobile.matches && !workspace.inert;
+    const reading = projectRecords[selected]?.mode === 'repository';
+    const backParent = docked ? navigation : screenBar;
+    const tabsParent = docked && reading ? navigation : reader;
+    const linkParent = docked && !reading ? navigation : projectHeading;
+    if (back.parentElement !== backParent) {
+      if (docked) navigation.prepend(back);
+      else screenBar.append(back);
     }
-    link.href = url;
-    link.firstChild.textContent = `${label} `;
-  };
+    if (tabsParent !== readerTabs.parentElement) {
+      tabsParent.insertBefore(readerTabs, tabsParent === reader ? readmePage : null);
+    }
+    if (linkParent !== address.parentElement) linkParent.append(address);
+    if (document.activeElement !== focused && (focused === back || focused === address || readerTabs.contains(focused))) {
+      focused.focus({ preventScroll: true });
+    }
+  }
+  mobile.addEventListener('change', positionNavigation);
 
-  const configureViewer = record => {
+  function linkTo(link, url) {
+    link.hidden = !url;
+    if (url) link.href = url;
+    else link.removeAttribute('href');
+  }
+
+  function syncVideoButton() {
+    play.textContent = video.paused ? 'Play video' : 'Pause video';
+  }
+
+  function syncMedia() {
+    const record = projectRecords[selected];
+    const visible = !workspace.inert && projectsActive && !document.hidden;
+    const url = visible && record?.mode === 'live' ? record.liveUrl : 'about:blank';
+    if (frame.getAttribute('src') !== url) frame.src = url;
+    if (visible && record?.mode === 'video' && wantsPlayback) {
+      video.play().catch(syncVideoButton);
+    } else {
+      video.pause();
+    }
+  }
+
+  function openProject(key) {
+    const record = projectRecords[key];
+    if (!record || (selected === key && !workspace.inert)) return;
+
+    selected = key;
+    buttons.forEach(button => {
+      const active = button.dataset.project === key;
+      button.classList.toggle('is-selected', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    const wasClosed = workspace.inert;
+    workspace.inert = false;
+    back.hidden = false;
+    browser.classList.add('is-project-open');
+    bay.scrollTop = 0;
+    workspace.scrollTop = 0;
+    title.textContent = record.title;
+    description.textContent = record.description;
+    description.hidden = record.mode === 'repository';
+    showRepository(record);
+    positionNavigation();
+
+    const destination = record.liveUrl || record.repository;
+    linkTo(address, destination);
+    linkTo(source, record.liveUrl ? record.repository : null);
+
+    const isVideo = record.mode === 'video';
     const isLive = record.mode === 'live';
-    const canEmbed = isLive && record.embeddable !== false;
+    frame.hidden = !isLive;
+    frame.title = isLive ? record.title + ' preview' : 'Live project';
+    reload.hidden = !isLive;
+    play.hidden = !isVideo;
+    video.hidden = !isVideo;
     video.pause();
-    wantsPlayback = false;
-    syncPlayButton();
-
-    frame.hidden = !canEmbed;
-    video.hidden = isLive;
-    play.hidden = isLive;
-    reload.hidden = !canEmbed;
-    external.hidden = !isLive;
-    externalNotice.hidden = !isLive || canEmbed;
-
-    if (isLive) {
+    wantsPlayback = isVideo && record.autoplay;
+    if (isVideo) {
+      video.poster = record.poster || '';
+      video.src = record.video;
+    } else if (video.hasAttribute('src')) {
       video.removeAttribute('src');
       video.removeAttribute('poster');
       video.load();
-      frame.title = `${record.title} live application`;
-      external.href = record.liveUrl;
-      if (canEmbed) {
-        fields.state.textContent = projectsActive ? 'Remote application / connecting' : 'Remote application / standing by';
-        mountLiveSession(record);
-      } else {
-        unmountLiveSession();
-        fields.state.textContent = 'External application / secure launch';
-      }
-    } else {
-      unmountLiveSession();
-      frame.title = 'Live application viewer inactive';
-      video.poster = record.poster || '';
-      video.src = record.video;
-      video.load();
-      fields.state.textContent = 'Recorded hardware session / local';
-      wantsPlayback = record.autoplay === true;
-      if (wantsPlayback && projectsActive && !document.hidden) {
-        video.play().then(syncPlayButton).catch(() => {
-          wantsPlayback = false;
-          syncPlayButton();
-        });
-      }
     }
-  };
+    syncMedia();
+    if (wasClosed) title.focus({ preventScroll: true });
+    document.dispatchEvent(new CustomEvent('machine:projectchange', { detail: { key } }));
+  }
 
-  const render = (index, immediate = false) => {
-    const normalized = (index + keys.length) % keys.length;
-    const key = keys[normalized];
-    const record = projectRecords[key];
-    if (!record || (busy && !immediate)) return;
-    busy = !immediate;
-    video.pause();
-    unmountLiveSession();
-    wantsPlayback = false;
-    syncPlayButton();
-    if (!immediate) shutter?.classList.add('is-changing');
+  initProjectGlobe(stage, openProject);
 
-    const apply = () => {
-      current = normalized;
-      buttons.forEach(button => {
-        const selected = button.dataset.project === key;
-        button.classList.toggle('is-selected', selected);
-        button.setAttribute('aria-pressed', String(selected));
-      });
+  function closeProject() {
+    if (workspace.inert) return;
+    workspace.inert = true;
+    browser.classList.remove('is-project-open');
+    back.hidden = true;
+    positionNavigation();
+    bay.scrollTop = 0;
+    syncMedia();
+    buttons.find(button => button.dataset.project === selected)?.focus({ preventScroll: true });
+  }
 
-      fields.code.textContent = record.code;
-      fields.title.textContent = record.title;
-      fields.award.textContent = record.award;
-      fields.objective.textContent = record.objective;
-      fields.system.textContent = record.system;
-      fields.result.textContent = record.result;
-      fields.tags.replaceChildren(...record.tags.map(tag => {
-        const item = document.createElement('li');
-        item.textContent = tag;
-        return item;
-      }));
-      configureLink(fields.live, record.liveUrl, 'Open live application');
-      configureLink(fields.repository, record.repository, 'Open repository');
-      configureViewer(record);
-      sound.tick(128 + normalized * 9, 0.03, 0.018);
-      document.dispatchEvent(new CustomEvent('machine:projectchange', { detail: { key, index: normalized } }));
-    };
-
-    if (immediate || reducedMotion.matches) {
-      apply();
-      busy = false;
-      shutter?.classList.remove('is-changing');
-    } else {
-      window.setTimeout(apply, 210);
-      window.setTimeout(() => {
-        shutter?.classList.remove('is-changing');
-        busy = false;
-      }, 450);
-    }
-  };
-
-  const openMobileDetail = () => {
-    if (!mobileProjectView.matches) return;
-    browser.classList.add('is-mobile-detail');
-    projectIndex.inert = true;
-    mobileBack?.setAttribute('aria-hidden', 'false');
-    window.setTimeout(() => mobileBack?.focus({ preventScroll: true }), reducedMotion.matches ? 0 : 230);
-  };
-
-  const closeMobileDetail = () => {
-    browser.classList.remove('is-mobile-detail');
-    projectIndex.inert = false;
-    mobileBack?.setAttribute('aria-hidden', 'true');
-    buttons[current]?.focus({ preventScroll: true });
-  };
-
-  buttons.forEach(button => button.addEventListener('click', () => {
-    render(keys.indexOf(button.dataset.project));
-    openMobileDetail();
-  }));
-  mobileBack?.addEventListener('click', closeMobileDetail);
+  back.addEventListener('click', closeProject);
   browser.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !browser.classList.contains('is-mobile-detail')) return;
-    event.preventDefault();
-    closeMobileDetail();
-  });
-  const syncMobileProjectView = event => {
-    if (event.matches) return;
-    browser.classList.remove('is-mobile-detail');
-    projectIndex.inert = false;
-    mobileBack?.setAttribute('aria-hidden', 'true');
-  };
-  mobileProjectView.addEventListener?.('change', syncMobileProjectView);
-  projectIndex.addEventListener('keydown', event => {
-    const direction = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[event.key];
-    if (!direction) return;
-    event.preventDefault();
-    const next = (current + direction + keys.length) % keys.length;
-    render(next);
-    buttons[next]?.focus({ preventScroll: true });
-  });
-
-  play?.addEventListener('click', async () => {
-    if (video.paused) {
-      wantsPlayback = true;
-      try {
-        await video.play();
-      } catch {
-        wantsPlayback = false;
-      }
-    } else {
-      wantsPlayback = false;
-      video.pause();
-    }
-    syncPlayButton();
-    sound.tick(video.paused ? 86 : 146, 0.035, 0.02);
-  });
-
-  video.addEventListener('play', syncPlayButton);
-  video.addEventListener('pause', syncPlayButton);
-  frame.addEventListener('load', () => {
-    const record = selectedRecord();
-    if (record?.mode === 'live' && frame.dataset.url === record.liveUrl) {
-      fields.state.textContent = 'Remote application / session active';
+    if (event.key === 'Escape' && !workspace.inert) {
+      event.preventDefault();
+      closeProject();
     }
   });
-  reload?.addEventListener('click', () => {
-    const record = selectedRecord();
-    if (record?.mode !== 'live') return;
-    unmountLiveSession();
-    fields.state.textContent = 'Remote application / reconnecting';
-    window.requestAnimationFrame(() => mountLiveSession(record));
-    sound.tick(118, 0.035, 0.02);
+  play.addEventListener('click', () => {
+    wantsPlayback = video.paused;
+    syncMedia();
   });
-
-  const syncPlaybackVisibility = async () => {
-    if (!projectsActive || document.hidden) {
-      video.pause();
-      unmountLiveSession();
-      if (selectedRecord()?.mode === 'live' && selectedRecord()?.embeddable !== false) fields.state.textContent = 'Remote application / standing by';
-    } else if (selectedRecord()?.mode === 'live') {
-      mountLiveSession(selectedRecord());
-    } else if (wantsPlayback) {
-      try {
-        await video.play();
-      } catch {
-        wantsPlayback = false;
-        syncPlayButton();
-      }
-    }
-  };
-
+  video.addEventListener('play', syncVideoButton);
+  video.addEventListener('pause', syncVideoButton);
+  reload.addEventListener('click', () => {
+    frame.src = 'about:blank';
+    requestAnimationFrame(syncMedia);
+  });
   document.addEventListener('machine:sectionchange', event => {
-    projectsActive = event.detail?.id === 'projects';
-    syncPlaybackVisibility();
+    projectsActive = event.detail.id === 'projects';
+    syncMedia();
   });
-  document.addEventListener('visibilitychange', syncPlaybackVisibility);
-
-  render(0, true);
+  document.addEventListener('visibilitychange', syncMedia);
 }
 
-function initFieldArchive(sound) {
+function initFieldArchive() {
   const archive = qs('[data-field-archive]');
   if (!archive) return;
 
@@ -870,22 +707,29 @@ function initFieldArchive(sound) {
   const stage = qs('[data-field-stage]', archive);
   const records = qsa('[data-field-record]', archive);
   const details = qsa('[data-field-detail]', archive);
-  const position = qs('[data-field-position]', archive);
-  const stateReadout = qs('[data-field-state]', archive);
+  const collection = qs('[data-field-collection]');
+  const filedKey = record => 'nh-field-filed:' + record.dataset.fieldRecord;
+  const updateCollection = () => {
+    let count = 0;
+    for (const record of records) {
+      if (safeStorage.get(filedKey(record)) === '1') record.classList.add('is-filed');
+      if (record.classList.contains('is-filed')) count++;
+    }
+    collection.textContent = 'Filed ' + count + ' / ' + records.length;
+  };
+  updateCollection();
   const srStatus = qs('[data-sr-status]');
   let selected = 0;
   let openKey = '';
   let transitionTimer = 0;
 
   const currentDetail = () => details.find(detail => detail.dataset.fieldDetail === openKey);
-  const currentScroller = () => qs('.field-dossier__text', currentDetail());
+  const currentScroller = () => qs('.field-dossier__body', currentDetail());
 
   const setSelected = (index, moveFocus = false) => {
     selected = (index + records.length) % records.length;
     records.forEach((record, recordIndex) => record.classList.toggle('is-selected', recordIndex === selected));
-    if (position) position.textContent = String(selected + 1).padStart(2, '0') + ' / ' + String(records.length).padStart(2, '0');
-    if (moveFocus) records[selected].focus({ preventScroll: true });
-    sound.tick(96 + selected * 8, 0.024, 0.012);
+    if (moveFocus) records[selected].focus();
   };
 
   const openRecord = index => {
@@ -896,6 +740,12 @@ function initFieldArchive(sound) {
     const detail = details.find(item => item.dataset.fieldDetail === record.dataset.fieldRecord);
     if (!detail) return;
 
+    if (!record.classList.contains('is-filed')) {
+      record.classList.add('is-filed');
+      safeStorage.set(filedKey(record), '1');
+      updateCollection();
+    }
+
     openKey = record.dataset.fieldRecord;
     detail.hidden = false;
     stage.inert = false;
@@ -903,14 +753,11 @@ function initFieldArchive(sound) {
     directory.inert = true;
     records.forEach(item => item.setAttribute('aria-expanded', String(item === record)));
     archive.classList.add('is-changing');
-    if (stateReadout) stateReadout.textContent = 'Record deploying';
-    sound.tick(72, 0.06, 0.026);
 
     window.requestAnimationFrame(() => {
       archive.classList.add('is-open');
       transitionTimer = window.setTimeout(() => {
         archive.classList.remove('is-changing');
-        if (stateReadout) stateReadout.textContent = 'Record open';
         if (srStatus) srStatus.textContent = 'Field record ' + (selected + 1) + ' of ' + records.length + ' opened';
         currentScroller()?.focus({ preventScroll: true });
       }, reducedMotion.matches ? 0 : 390);
@@ -926,8 +773,6 @@ function initFieldArchive(sound) {
     stage.inert = true;
     archive.classList.add('is-changing', 'is-closing');
     archive.classList.remove('is-open');
-    if (stateReadout) stateReadout.textContent = 'Record retracting';
-    sound.tick(64, 0.055, 0.022);
 
     transitionTimer = window.setTimeout(() => {
       detail.hidden = true;
@@ -936,7 +781,6 @@ function initFieldArchive(sound) {
       directory.inert = false;
       records.forEach(item => item.setAttribute('aria-expanded', 'false'));
       archive.classList.remove('is-changing', 'is-closing');
-      if (stateReadout) stateReadout.textContent = 'Directory ready';
       if (srStatus) srStatus.textContent = 'Returned to field record directory';
       if (restoreFocus) record.focus({ preventScroll: true });
     }, reducedMotion.matches ? 0 : 360);
@@ -949,7 +793,6 @@ function initFieldArchive(sound) {
       top: direction * Math.max(80, scroller.clientHeight * 0.62),
       behavior: reducedMotion.matches ? 'auto' : 'smooth'
     });
-    sound.tick(direction > 0 ? 112 : 102, 0.02, 0.01);
   };
 
   records.forEach((record, index) => {
@@ -958,13 +801,6 @@ function initFieldArchive(sound) {
   });
 
   qsa('[data-field-back]', archive).forEach(button => button.addEventListener('click', () => closeRecord()));
-  qsa('[data-field-step]', archive).forEach(button => {
-    button.addEventListener('click', () => {
-      const direction = Number(button.dataset.fieldStep);
-      if (openKey) scrollOpenRecord(direction);
-      else setSelected(selected + direction, true);
-    });
-  });
 
   archive.addEventListener('keydown', event => {
     if (openKey) {
@@ -1053,7 +889,7 @@ const photoArchive = {
   }
 };
 
-function initPhotography(sound) {
+function initPhotography() {
   const consoleElement = qs('.photo-console');
   if (!consoleElement) return;
 
@@ -1120,10 +956,9 @@ function initPhotography(sound) {
     preview.width = portrait ? 1067 : 1600;
     preview.height = portrait ? 1600 : 1067;
     frame?.setAttribute('aria-label', record.alt[safeIndex] + '. Use left and right arrow keys to change photographs.');
-    caption.textContent = record.label + ' ' + String(safeIndex + 1).padStart(2, '0');
-    counter.textContent = String(safeIndex + 1).padStart(2, '0') + ' / ' + String(record.files.length).padStart(2, '0');
+    caption.textContent = record.alt[safeIndex];
+    counter.textContent = (safeIndex + 1) + ' of ' + record.files.length;
     renderContactSheet();
-    sound.tick(104 + safeIndex * 7, 0.028, 0.018);
   };
 
   const render = (nextIndex, nextCategory = category) => {
@@ -1225,7 +1060,7 @@ function initPhotography(sound) {
   frame?.classList.add('is-portrait');
 }
 
-function initContactTerminal(sound) {
+function initContactTerminal() {
   const button = qs('[data-copy-email]');
   if (!button) return;
   const label = qs('span', button);
@@ -1264,19 +1099,44 @@ function initContactTerminal(sound) {
     window.clearTimeout(restoreTimer);
     if (label) label.textContent = copied ? 'Address copied' : 'Copy unavailable';
     if (status) status.textContent = copied ? 'Email address copied to clipboard' : 'Could not copy email address';
-    sound.tick(copied ? 154 : 72, 0.055, 0.024);
     restoreTimer = window.setTimeout(() => {
       if (label) label.textContent = 'Copy address';
     }, 1800);
   });
 }
 
-function initDiagnosticPlaceholder(sound) {
+function initVideoControls() {
+  const terminal = qs('.identity-terminal');
+  const screen = qs('[data-portrait-screen]', terminal);
+  const gain = qs('[data-video-gain]', terminal);
+  const value = qs('[data-gain-value]', terminal);
+  const raster = qs('[data-video-raster]', terminal);
+  const polarity = qs('[data-video-polarity]', terminal);
+
+  raster.addEventListener('click', () => {
+    const off = screen.classList.toggle('raster-off');
+    raster.setAttribute('aria-pressed', String(!off));
+  });
+  polarity.addEventListener('click', () => {
+    const inverted = screen.classList.toggle('is-inverted');
+    polarity.setAttribute('aria-pressed', String(inverted));
+  });
+  const applyGain = () => {
+    const percent = gain.valueAsNumber;
+    screen.style.setProperty('--gain', String(percent / 100));
+    terminal.style.setProperty('--dial-angle', (percent - 100) * 4 + 'deg');
+    value.textContent = percent + '%';
+    gain.setAttribute('aria-valuetext', percent + ' percent');
+  };
+  gain.addEventListener('input', applyGain);
+  applyGain();
+}
+
+function initDiagnosticPlaceholder() {
   const start = qs('[data-diagnostic-start]');
   const status = qs('[data-sr-status]');
   if (!start) return;
   start.addEventListener('click', () => {
-    sound.tick(164, 0.06, 0.025);
     if (status) status.textContent = 'Diagnostic system loading';
     document.dispatchEvent(new CustomEvent('machine:diagnosticrequest'));
   });
@@ -1309,15 +1169,16 @@ function initProgressiveEnhancements() {
 
 function init() {
   initBootSequence();
-  initClock();
+  initTerminalStrip();
   initRoleReadout();
-  const sound = initSound();
-  initSectionController(sound);
-  initProjects(sound);
-  initFieldArchive(sound);
-  initPhotography(sound);
-  initContactTerminal(sound);
-  initDiagnosticPlaceholder(sound);
+  initSectionController();
+  initRackServices(safeStorage);
+  initProjects();
+  initFieldArchive();
+  initPhotography();
+  initContactTerminal();
+  initVideoControls();
+  initDiagnosticPlaceholder();
   initDiagnosticSnake({ reducedMotion: reducedMotion.matches });
   initProgressiveEnhancements();
 }

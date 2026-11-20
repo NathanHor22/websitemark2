@@ -1,0 +1,157 @@
+/* One continuous stroke drives the doors first, then the lock across the joint. */
+@property --door-cycle {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.blast-door {
+  --door-leaf: clamp(0, calc(var(--door-cycle) / .78), 1);
+  --door-bolt: clamp(0, calc((var(--door-cycle) - .78) / .22), 1);
+  --bolt-length: clamp(32px, 6vw, 84px);
+  --fastener: radial-gradient(circle, #2b2a29 0 1px, #a09e96 1px 2.4px, #2b2a29 2.7px 3.5px, transparent 3.7px);
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.is-switching-section .blast-door { visibility: visible; }
+
+.blast-door__leaf {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  border-block: 4px solid #242423;
+  background: linear-gradient(110deg, #615f5b, #3e3d3a 38%, #2b2a29);
+  box-shadow: inset 0 1px #908e87, inset 0 -2px #1e1d1c;
+}
+
+.blast-door__leaf--left {
+  z-index: 1;
+  left: 0;
+  border-right: 4px solid #1e1d1c;
+  transform: translateX(calc((var(--door-leaf) - 1) * 100%));
+}
+
+.blast-door__leaf--right {
+  right: 0;
+  border-left: 4px solid #615f5b;
+  transform: translateX(calc((1 - var(--door-leaf)) * 100%));
+}
+
+/* Stamped armor panels step back from the central lock casting. */
+.blast-door__leaf::before {
+  content: "";
+  position: absolute;
+  inset: 4% 5%;
+  clip-path: polygon(0 0, 100% 0, 100% 29%, 77% 43%, 77% 57%, 100% 71%, 100% 100%, 0 100%);
+  border: 2px solid #2b2a29;
+  background:
+    var(--fastener) left 7px top 7px / 8px 8px no-repeat,
+    var(--fastener) right 7px top 7px / 8px 8px no-repeat,
+    var(--fastener) left 7px bottom 7px / 8px 8px no-repeat,
+    var(--fastener) right 7px bottom 7px / 8px 8px no-repeat,
+    repeating-linear-gradient(0deg, #1e1d1c 0 3px, #807e77 3px 4px, transparent 4px 8px) 14% 88% / 47% 8% no-repeat,
+    linear-gradient(145deg, transparent 0 53%, #2b2a29 53.1% 53.5%, #807e77 53.6% 53.9%, transparent 54%),
+    linear-gradient(120deg, #615f5b, #494845 50%, #3e3d3a);
+  box-shadow: inset 1px 2px #807e77, inset -2px -2px #2b2a29;
+}
+
+.blast-door__leaf::after {
+  content: "";
+  position: absolute;
+  inset-block: 3%;
+  right: 1%;
+  width: clamp(4px, .7vw, 10px);
+  background: repeating-linear-gradient(-40deg, #908e87 0 7px, #343331 7px 14px);
+  border-inline: 1px solid #2b2a29;
+}
+
+.blast-door__leaf--right::before,
+.blast-door__leaf--right::after {
+  transform: scaleX(-1);
+}
+
+.blast-door__leaf--right::after { right: auto; left: 1%; }
+
+.blast-door__lock,
+.blast-door__keeper {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  height: clamp(38px, 10%, 70px);
+  transform: translateY(-50%);
+}
+
+.blast-door__lock {
+  right: 0;
+  width: calc(var(--bolt-length) * 1.6);
+}
+
+/* The steel deadbolt travels underneath the stationary lock housing. */
+.blast-door__lock::before {
+  content: "";
+  position: absolute;
+  inset: 26% 0 26% auto;
+  width: var(--bolt-length);
+  transform: translateX(calc(var(--door-bolt) * 100%));
+  border: 1px solid #2b2a29;
+  background: linear-gradient(#cecbc1, #807e77 24%, #615f5b 64%, #494845 67%, #908e87 93%, #3e3d3a);
+}
+
+.blast-door__lock::after,
+.blast-door__keeper {
+  border: 2px solid #242423;
+  background:
+    var(--fastener) left 2px top 2px / 8px 8px no-repeat,
+    var(--fastener) right 2px bottom 2px / 8px 8px no-repeat,
+    linear-gradient(#54534f, #3e3d3a 18%, #494845 78%, #2b2a29);
+  box-shadow: inset 1px 2px #807e77, inset -2px -2px #2b2a29, 0 3px 2px #1e1d1c;
+}
+
+.blast-door__lock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.blast-door__keeper {
+  left: calc(var(--bolt-length) * .65);
+  width: calc(var(--bolt-length) * .45);
+  height: clamp(25px, 7%, 50px);
+}
+
+.blast-door__lock b {
+  position: absolute;
+  z-index: 1;
+  inset: 50% auto auto calc(100% + 3px);
+  width: clamp(12px, 1.35vw, 19px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border: 2px solid #1e1d1c;
+  border-radius: 50%;
+  background: #3e3d3a;
+  box-shadow: 0 1px #a09e96, inset 0 1px 3px #1e1d1c;
+}
+
+.blast-door__lock b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: clamp(0, calc((var(--door-cycle) - .95) * 20), 1);
+  background: radial-gradient(circle at 40% 30%, #ffefcd, #dfaa59 55%, #85633c);
+}
+
+@media (forced-colors: active) {
+  .blast-door__leaf { background: Canvas; border-color: CanvasText; }
+  .blast-door__lock::after, .blast-door__keeper { border-color: CanvasText; }
+  .blast-door__lock b::after { background: Highlight; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blast-door { display: none; }
+}

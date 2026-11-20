@@ -9,7 +9,6 @@
   var startButton = document.getElementById('radar-start');
   var pauseButton = document.getElementById('radar-pause');
   var exitButton = document.getElementById('radar-exit');
-  var soundButton = document.getElementById('sound-toggle');
   var statusNode = document.getElementById('radar-status');
   var modeNode = document.getElementById('radar-mode');
   var scoreNode = document.getElementById('radar-score');
@@ -27,14 +26,12 @@
   var transitionDuration = 680;
   var portraitReady = false;
   var portraitPixels = [];
-  var portraitPalette = ['#12391e', '#1b5c2a', '#2f9544', '#65dd76', '#b9ffbb'];
+  var portraitPalette = ['#343331', '#494845', '#706e69', '#a09e96', '#d9d6cb'];
   var portraitLayer = document.createElement('canvas');
   portraitLayer.width = size;
   portraitLayer.height = size;
   var portraitLayerCtx = portraitLayer.getContext('2d');
   var portraitLayerReady = false;
-  var audioContext = null;
-  var soundEnabled = false;
   var score = 0;
   var gridSize = 24;
   var cellSize = size / gridSize;
@@ -45,10 +42,6 @@
   var touchStart = null;
   var touchPointerId = null;
   var returnFocusAfterExit = false;
-
-  try {
-    soundEnabled = localStorage.getItem('nh-machine-sound') === 'on';
-  } catch (error) {}
 
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
@@ -65,10 +58,6 @@
 
   function syncControls() {
     if (consoleRoot) consoleRoot.setAttribute('data-radar-state', state);
-    if (soundButton) {
-      soundButton.textContent = soundEnabled ? 'SND ON' : 'SND OFF';
-      soundButton.setAttribute('aria-pressed', String(soundEnabled));
-    }
 
     if (state === 'idle') {
       setText(modeNode, 'PORTRAIT');
@@ -136,39 +125,8 @@
     setText(scoreNode, String(score).padStart(3, '0'));
   }
 
-  function ensureAudio() {
-    if (!soundEnabled || !audioContext) return null;
-    if (audioContext && audioContext.state === 'suspended') audioContext.resume().catch(function () {});
-    return audioContext;
-  }
-
-  function unlockAudio() {
-    if (!soundEnabled) return null;
-    if (!audioContext) {
-      var AudioCtor = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtor) audioContext = new AudioCtor();
-    }
-    return ensureAudio();
-  }
-
-  function beep(frequency, duration, volume, type) {
-    var audio = ensureAudio();
-    if (!audio) return;
-    var oscillator = audio.createOscillator();
-    var gain = audio.createGain();
-    var now = audio.currentTime;
-    oscillator.type = type || 'square';
-    oscillator.frequency.setValueAtTime(frequency || 440, now);
-    gain.gain.setValueAtTime(volume || 0.025, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (duration || 0.055));
-    oscillator.connect(gain);
-    gain.connect(audio.destination);
-    oscillator.start(now);
-    oscillator.stop(now + (duration || 0.055));
-  }
-
   function drawRadarBase(time) {
-    ctx.fillStyle = '#031107';
+    ctx.fillStyle = '#161615';
     ctx.fillRect(0, 0, size, size);
     ctx.save();
     ctx.beginPath();
@@ -176,13 +134,13 @@
     ctx.clip();
 
     var glow = ctx.createRadialGradient(center, center, 0, center, center, radius);
-    glow.addColorStop(0, '#0a3d16');
-    glow.addColorStop(0.76, '#06240d');
-    glow.addColorStop(1, '#021006');
+    glow.addColorStop(0, '#343331');
+    glow.addColorStop(0.76, '#1e1d1c');
+    glow.addColorStop(1, '#0e0e0d');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, size, size);
 
-    ctx.strokeStyle = 'rgba(116,255,139,0.19)';
+    ctx.strokeStyle = 'rgba(192, 189, 179,0.19)';
     ctx.lineWidth = 1;
     for (var r = radius / 4; r < radius; r += radius / 4) {
       ctx.beginPath();
@@ -205,15 +163,15 @@
     if (!reducedMotion && state === 'idle') {
       var angle = (time * 0.00048) % (Math.PI * 2);
       var sweep = ctx.createRadialGradient(center, center, 0, center, center, radius);
-      sweep.addColorStop(0, 'rgba(126,255,147,0.2)');
-      sweep.addColorStop(1, 'rgba(126,255,147,0)');
+      sweep.addColorStop(0, 'rgba(206, 203, 193,0.2)');
+      sweep.addColorStop(1, 'rgba(206, 203, 193,0)');
       ctx.fillStyle = sweep;
       ctx.beginPath();
       ctx.moveTo(center, center);
       ctx.arc(center, center, radius, angle - 0.23, angle);
       ctx.closePath();
       ctx.fill();
-      ctx.strokeStyle = 'rgba(151,255,167,0.86)';
+      ctx.strokeStyle = 'rgba(206, 203, 193,0.86)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(center, center);
@@ -224,19 +182,19 @@
     var blips = [[0.67, 0.31], [0.28, 0.69], [0.74, 0.66]];
     blips.forEach(function (point, index) {
       var pulse = reducedMotion ? 0.7 : 0.45 + Math.sin(time * 0.004 + index * 2) * 0.3;
-      ctx.fillStyle = 'rgba(241,182,74,' + clamp(pulse, 0.12, 0.9) + ')';
+      ctx.fillStyle = 'rgba(192, 189, 179,' + clamp(pulse, 0.12, 0.9) + ')';
       ctx.beginPath();
       ctx.arc(size * point[0], size * point[1], 3.5, 0, Math.PI * 2);
       ctx.fill();
     });
 
     ctx.restore();
-    ctx.strokeStyle = '#7a836f';
+    ctx.strokeStyle = '#908e87';
     ctx.lineWidth = 8;
     ctx.beginPath();
     ctx.arc(center, center, radius + 5, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(128,255,145,0.46)';
+    ctx.strokeStyle = 'rgba(206, 203, 193,0.46)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.arc(center, center, radius - 1, 0, Math.PI * 2);
@@ -337,7 +295,7 @@
 
   function drawPortrait(morphAmount) {
     if (!portraitReady) {
-      ctx.fillStyle = '#72ff88';
+      ctx.fillStyle = '#c0bdb3';
       ctx.font = '700 52px monospace';
       ctx.textAlign = 'center';
       ctx.fillText('N.H', center, center + 18);
@@ -390,15 +348,12 @@
 
   function startGame() {
     var shouldMount = state === 'idle' || state === 'morph-out';
-    unlockAudio();
     resetSnake();
     state = reducedMotion || !shouldMount ? 'running' : 'morph-in';
     transitionStart = performance.now();
     lastTick = transitionStart;
     returnFocusAfterExit = false;
     syncControls();
-    beep(180, 0.08, 0.03, 'sawtooth');
-    window.setTimeout(function () { beep(360, 0.08, 0.025, 'square'); }, 85);
     canvas.focus();
     requestRender();
   }
@@ -412,7 +367,6 @@
     state = reducedMotion || options.immediate ? 'idle' : 'morph-out';
     transitionStart = performance.now();
     syncControls();
-    if (!options.silent) beep(220, 0.06, 0.02, 'square');
     if (state === 'idle' && returnFocusAfterExit && startButton) {
       returnFocusAfterExit = false;
       startButton.focus({ preventScroll: true });
@@ -433,14 +387,12 @@
     if (collision) {
       state = 'gameover';
       syncControls();
-      beep(96, 0.22, 0.045, 'sawtooth');
       return;
     }
     snake.unshift(head);
     if (head.x === food.x && head.y === food.y) {
       score += 1;
       setText(scoreNode, String(score).padStart(3, '0'));
-      beep(620 + score * 16, 0.055, 0.028, 'square');
       spawnFood();
     } else {
       snake.pop();
@@ -453,34 +405,34 @@
     ctx.arc(center, center, radius, 0, Math.PI * 2);
     ctx.clip();
 
-    ctx.fillStyle = '#f1b64a';
-    ctx.shadowColor = '#f1b64a';
+    ctx.fillStyle = '#c0bdb3';
+    ctx.shadowColor = '#c0bdb3';
     ctx.shadowBlur = 12;
     ctx.fillRect(food.x * cellSize + cellSize * 0.31, food.y * cellSize + cellSize * 0.31, cellSize * 0.38, cellSize * 0.38);
     ctx.shadowBlur = 0;
 
     snake.forEach(function (segment, index) {
       var inset = index === 0 ? 2 : 3.5;
-      ctx.fillStyle = index === 0 ? '#c1ffbf' : (index % 2 ? '#63e978' : '#3fbe5a');
+      ctx.fillStyle = index === 0 ? '#e5e2d7' : (index % 2 ? '#b0ada4' : '#908e87');
       ctx.fillRect(segment.x * cellSize + inset, segment.y * cellSize + inset, cellSize - inset * 2, cellSize - inset * 2);
       if (index === 0) {
-        ctx.fillStyle = '#06240d';
+        ctx.fillStyle = '#1e1d1c';
         ctx.fillRect(segment.x * cellSize + cellSize * 0.62, segment.y * cellSize + cellSize * 0.28, 3, 3);
       }
     });
     ctx.restore();
 
     if (state === 'paused' || state === 'gameover') {
-      ctx.fillStyle = 'rgba(1,10,4,0.74)';
+      ctx.fillStyle = 'rgba(14, 14, 13,0.74)';
       ctx.fillRect(82, center - 42, size - 164, 84);
-      ctx.strokeStyle = state === 'gameover' ? '#c85d42' : '#f1b64a';
+      ctx.strokeStyle = state === 'gameover' ? '#706e69' : '#c0bdb3';
       ctx.strokeRect(82, center - 42, size - 164, 84);
-      ctx.fillStyle = state === 'gameover' ? '#ff896d' : '#f1c977';
+      ctx.fillStyle = state === 'gameover' ? '#a09e96' : '#cecbc1';
       ctx.font = '700 21px monospace';
       ctx.textAlign = 'center';
       ctx.fillText(state === 'gameover' ? 'SIGNAL LOST' : 'CLOCK HALTED', center, center + 1);
       if (state === 'gameover') {
-        ctx.fillStyle = '#b7d9b9';
+        ctx.fillStyle = '#d9d6cb';
         ctx.font = '700 10px monospace';
         ctx.fillText('RETURN PORTRAIT / ESC TO CLOSE', center, center + 24);
       }
@@ -593,7 +545,6 @@
       lastTick = performance.now();
     } else return;
     syncControls();
-    beep(state === 'paused' ? 190 : 420, 0.05, 0.02, 'square');
     requestRender();
   }
 
@@ -611,21 +562,8 @@
     });
   }
 
-  if (soundButton) {
-    soundButton.addEventListener('click', function () {
-      soundEnabled = !soundEnabled;
-      try { localStorage.setItem('nh-machine-sound', soundEnabled ? 'on' : 'off'); } catch (error) {}
-      syncControls();
-      if (soundEnabled) {
-        unlockAudio();
-        beep(520, 0.07, 0.025, 'square');
-      }
-    });
-  }
-
   document.addEventListener('machine:sectionchange', function (event) {
-    if (soundEnabled) beep(260 + event.detail.index * 56, 0.045, 0.014, 'square');
-    if (event.detail.index !== 0 && state !== 'idle') exitGame({ immediate: true, silent: true });
+    if (event.detail.index !== 0 && state !== 'idle') exitGame({ immediate: true });
   });
 
   document.addEventListener('keydown', function (event) {
@@ -650,7 +588,7 @@
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
-      if (!visible && state !== 'idle') exitGame({ immediate: true, silent: true });
+      if (!visible && state !== 'idle') exitGame({ immediate: true });
       if (visible) requestRender();
       else if (frameId) {
         cancelAnimationFrame(frameId);

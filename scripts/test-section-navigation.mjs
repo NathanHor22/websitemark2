@@ -5,7 +5,7 @@ import vm from 'node:vm';
 // Exercise the production controller without a browser or a second copy of its
 // state machine. WAAPI completion is manual so interruption races are repeatable.
 const source = await readFile(new URL('../app.js', import.meta.url), 'utf8');
-const controller = source.slice(source.indexOf('function initSectionController(sound) {'), source.indexOf('\nconst projectRecords = {'));
+const controller = source.slice(source.indexOf('function initSectionController() {'), source.indexOf('\nconst projectRecords = {'));
 assert.ok(controller.startsWith('function initSectionController'));
 
 class Target {
@@ -93,10 +93,11 @@ function setup({ reduced = false, hash = '' } = {}) {
   });
   const strip = new Element();
   const status = new Element();
-  const code = new Element();
   const label = new Element();
+  const door = new Element();
   const singles = new Map([
-    ['[data-current-code]', code], ['[data-current-section]', label],
+    ['[data-blast-door]', door],
+    ['[data-current-section]', label],
     ['[data-sr-status]', status], ['.control-bank__keys', strip],
     ...sections.map(section => [`#${section.id}`, section])
   ]);
@@ -104,8 +105,7 @@ function setup({ reduced = false, hash = '' } = {}) {
   const qsa = selector => selector === '.rack-section' ? sections : controls;
   window.location = { hash };
   window.getComputedStyle = element => ({
-    transform: element.animation?.pose.transform ?? 'none',
-    opacity: String(element.animation?.pose.opacity ?? (element.classList.contains('is-active') ? 1 : 0))
+    getPropertyValue: name => String(element.animation?.pose[name] ?? 0)
   });
   const history = Object.fromEntries(['pushState', 'replaceState'].map(method => [method, (state, title, href) => {
     window.location.hash = href;
@@ -116,10 +116,10 @@ function setup({ reduced = false, hash = '' } = {}) {
 
   const context = vm.createContext({
     document, window, history, reducedMotion: media, qs, qsa,
-    CSS: { escape: value => value },
+    CSS: { escape: value => value, registerProperty() {} },
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options?.detail; } }
   });
-  vm.runInContext(`${controller}\ninitSectionController({ tick() {} });`, context);
+  vm.runInContext(`${controller}\ninitSectionController();`, context);
 
   return {
     document, window, media, sections, controls, strip, animations, changes, completed, historyCalls, status,
@@ -142,17 +142,19 @@ function setup({ reduced = false, hash = '' } = {}) {
   page.assertActive('hero');
   page.click('contact');
   const interrupted = page.animations.at(-1);
-  interrupted.pose = { transform: 'translateY(-6px)', opacity: 0.4 };
+  interrupted.pose = { '--door-cycle': .45 };
   page.click('activity');
   assert.equal(interrupted.cancelled, true);
-  assert.equal(page.animations.at(-1).keyframes[0].transform, 'translateY(-6px)');
-  assert.equal(page.animations.at(-1).keyframes[0].opacity, '0.4');
+  assert.equal(page.animations.at(-1).keyframes[0]['--door-cycle'], .45);
+  assert.equal(page.animations.at(-1).keyframes.at(-1)['--door-cycle'], 1);
   assert.equal(page.controls[2].classList.contains('is-requested'), true);
   interrupted.finish();
   await flush();
   page.assertActive('hero');
   await page.finishLatest();
   page.assertActive('activity');
+  assert.equal(page.animations.at(-1).keyframes[0]['--door-cycle'], 1);
+  assert.equal(page.animations.at(-1).keyframes[1]['--door-cycle'], 1);
   await page.finishLatest();
   assert.deepEqual(page.changes, ['hero', 'activity']);
   assert.deepEqual(page.completed, ['activity']);
@@ -165,10 +167,10 @@ function setup({ reduced = false, hash = '' } = {}) {
   page.click('projects');
   await page.finishLatest();
   const docking = page.animations.at(-1);
-  docking.pose = { transform: 'translateY(9px)', opacity: 0.55 };
+  docking.pose = { '--door-cycle': .55 };
   page.click('contact');
   assert.equal(docking.cancelled, true);
-  assert.equal(page.animations.at(-1).keyframes[0].transform, 'translateY(9px)');
+  assert.equal(page.animations.at(-1).keyframes[0]['--door-cycle'], .55);
   docking.finish();
   await flush();
   page.assertActive('projects');
@@ -181,9 +183,10 @@ function setup({ reduced = false, hash = '' } = {}) {
 {
   const page = setup();
   page.click('contact');
-  page.animations.at(-1).pose = { transform: 'translateY(-8px)', opacity: 0.3 };
+  page.animations.at(-1).pose = { '--door-cycle': .3 };
   page.click('hero');
-  assert.equal(page.animations.at(-1).keyframes[0].transform, 'translateY(-8px)');
+  assert.equal(page.animations.at(-1).keyframes[0]['--door-cycle'], .3);
+  assert.equal(page.animations.at(-1).keyframes.at(-1)['--door-cycle'], 0);
   await page.finishLatest();
   page.assertActive('hero');
   assert.deepEqual(page.changes, ['hero']);
@@ -230,4 +233,18 @@ function setup({ reduced = false, hash = '' } = {}) {
   assert.equal(page.historyCalls[0].method, 'replaceState');
 }
 
-console.log('Section navigation: interruption, retargeting, docking, reduced motion, deep links, history, focus, keyboard and inert states passed.');
+{
+  const page = setup();
+  page.document.addEventListener('machine:sectionchange', event => {
+    if (event.detail.id === 'projects') page.click('creative');
+  });
+  page.click('projects');
+  await page.finishLatest();
+  // A request issued under the locked cover reuses it before it opens.
+  page.assertActive('creative');
+  assert.equal(page.animations.length, 2);
+  await page.finishLatest();
+  assert.deepEqual(page.completed, ['creative']);
+}
+
+console.log('Section navigation: interlock, reversal, retargeting, reduced motion, deep links, history, focus, keyboard and inert states passed.');

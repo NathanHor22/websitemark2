@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <title>Nathan Hor — Creative Technologist & AR/AI Developer</title>
   <meta name="description" content="Nathan Hor is a Creative Technologist in Malaysia building agentic AI systems, AR experiences and full-stack products.">
   <meta name="keywords" content="Nathan Hor, Creative Technologist, AR developer, agentic AI, augmented reality, XR, full-stack, Malaysia, Synapze, WebAR">
   <meta name="author" content="Nathan Hor">
-  <meta name="theme-color" content="#d8d2b9">
+  <meta name="theme-color" content="#cac7ba">
   <link rel="canonical" href="https://nathanhor.com/">
 
   <meta property="og:type" content="website">
@@ -123,9 +123,9 @@
             "position": 4,
             "item": {
               "@type": "SoftwareApplication",
-              "name": "Synapze Interactive Gallery",
-              "description": "Offline-first MediaPipe, OpenCV and Pygame experiences controlled by webcam hand gestures.",
-              "url": "https://synapze-interactive-gallery.vercel.app/",
+              "name": "Tomato Riot",
+              "description": "A local multiplayer AR game where two to eight players face off with their phones in 90-second rounds.",
+              "url": "https://ar-hunger-games.vercel.app/",
               "creator": { "@id": "https://nathanhor.com/#person" }
             }
           },
@@ -133,10 +133,11 @@
             "@type": "ListItem",
             "position": 5,
             "item": {
-              "@type": "SoftwareApplication",
-              "name": "Purrmit: Your GL Copilot",
-              "description": "Agentic AI copilot automating hospital guarantee-letter clearing and reconciliation.",
-              "url": "https://purrmit.lovable.app/",
+              "@type": "SoftwareSourceCode",
+              "name": "Game Frontend Skills",
+              "description": "A design skill for Claude Code and Codex that translates game interface research into website controls, menus, and transitions.",
+              "codeRepository": "https://github.com/NathanHor22/gamefrontendskills",
+              "url": "https://github.com/NathanHor22/gamefrontendskills",
               "creator": { "@id": "https://nathanhor.com/#person" }
             }
           },
@@ -156,9 +157,21 @@
             "position": 7,
             "item": {
               "@type": "SoftwareApplication",
-              "name": "Tenun: TalentBank CareerOS",
-              "description": "Full-stack career platform with candidate matching and employer dashboards.",
-              "url": "https://github.com/NathanHor22/tenun-pre-prod",
+              "name": "Spider Swing",
+              "description": "A desktop game where players use Spider-Man's web-shooting gesture to swing through a 3D city.",
+              "url": "https://github.com/NathanHor22/spiderman-mediapipe-game",
+              "creator": { "@id": "https://nathanhor.com/#person" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "item": {
+              "@type": "SoftwareSourceCode",
+              "name": "Sunday Hardware Agent",
+              "description": "A local hardware engineering toolkit for parts research, board-specific guides, GPIO planning, and power budgets.",
+              "codeRepository": "https://github.com/NathanHor22/hardwareagent",
+              "url": "https://github.com/NathanHor22/hardwareagent",
               "creator": { "@id": "https://nathanhor.com/#person" }
             }
           }
@@ -170,9 +183,12 @@
 
   <link rel="icon" type="image/svg+xml" href="./img/maker-mark.svg">
   <link rel="stylesheet" href="./output.css">
+  <link rel="stylesheet" href="./operator-controls.css">
+  <link rel="stylesheet" href="./cabinet-themes.css">
+  <link rel="stylesheet" href="./cabinet-finish.css">
 </head>
 <body class="machine-site is-booting">
-  <a class="skip-link" href="#main-content" data-skip-boot>Skip to portfolio</a>
+  <a class="panel-command skip-link" href="#main-content" data-skip-boot>Skip to portfolio</a>
 
   <div class="boot-sequence" data-boot-sequence role="dialog" aria-modal="true" aria-labelledby="boot-title">
     <div class="boot-sequence__noise" aria-hidden="true"></div>
@@ -184,7 +200,6 @@
             <svg class="maker-mark maker-mark--boot" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.1 25.5C5.9 23.8 11.6 4.9 12.5 4.5C13 4.2 13.3 5.1 13.5 7.3C14.4 16.9 13.8 27.3 16.1 28.5C17.8 29.4 21.6 7.4 24.4 3.5C25.1 2.4 25.5 2.6 26.1 2.9"/></svg>
             <span>NATHAN HOR / PERSONAL WORKSTATION</span>
           </span>
-          <small>TERM/02-01 / ISA BUS</small>
         </header>
         <p class="boot-terminal__command"><span>C:\NH_SYS&gt;&nbsp;</span><b data-boot-command></b><i aria-hidden="true">_</i></p>
         <pre class="boot-terminal__output" data-boot-output></pre>
@@ -204,48 +219,53 @@
     </div>
     <nav class="control-bank__keys">
       <a class="control-key is-active" href="#hero" data-section-target="hero" aria-controls="hero" aria-label="Home and about" aria-current="location">
-        <span class="control-key__lamp" aria-hidden="true"></span>
-        <span class="control-key__index" aria-hidden="true">00</span>
-        <span class="control-icon control-icon--bird control-icon--home" aria-hidden="true">
-          <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6.1 25.5C5.9 23.8 11.6 4.9 12.5 4.5C13 4.2 13.3 5.1 13.5 7.3C14.4 16.9 13.8 27.3 16.1 28.5C17.8 29.4 21.6 7.4 24.4 3.5C25.1 2.4 25.5 2.6 26.1 2.9"/></svg>
+        <span class="control-key__face" aria-hidden="true">
+          <span class="control-key__lamp" aria-hidden="true"></span>
+          <span class="control-icon control-icon--bird control-icon--home" aria-hidden="true">
+            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6.1 25.5C5.9 23.8 11.6 4.9 12.5 4.5C13 4.2 13.3 5.1 13.5 7.3C14.4 16.9 13.8 27.3 16.1 28.5C17.8 29.4 21.6 7.4 24.4 3.5C25.1 2.4 25.5 2.6 26.1 2.9"/></svg>
+          </span>
+          <span class="control-key__label" aria-hidden="true">Home</span>
         </span>
-        <span class="control-key__label" aria-hidden="true">Home</span>
-        <span class="control-key__tooltip">Home / identity</span>
+        <span class="control-key__tooltip">Home</span>
       </a>
       <a class="control-key" href="#projects" data-section-target="projects" aria-controls="projects" aria-label="Projects">
-        <span class="control-key__lamp" aria-hidden="true"></span>
-        <span class="control-key__index" aria-hidden="true">01</span>
-        <span class="control-icon control-icon--projects" aria-hidden="true">
-          <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 5H25V25H21V28H11V25H7Z"/><path d="M11 9H21V16H11ZM13 22V25M16 22V25M19 22V25"/></svg>
+        <span class="control-key__face" aria-hidden="true">
+          <span class="control-key__lamp" aria-hidden="true"></span>
+          <span class="control-icon control-icon--projects" aria-hidden="true">
+            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 5H25V25H21V28H11V25H7Z"/><path d="M11 9H21V16H11ZM13 22V25M16 22V25M19 22V25"/></svg>
+          </span>
+          <span class="control-key__label" aria-hidden="true">Work</span>
         </span>
-        <span class="control-key__label" aria-hidden="true">Work</span>
         <span class="control-key__tooltip">Projects</span>
       </a>
-      <a class="control-key" href="#activity" data-section-target="activity" aria-controls="activity" aria-label="Field archive">
-        <span class="control-key__lamp" aria-hidden="true"></span>
-        <span class="control-key__index" aria-hidden="true">02</span>
-        <span class="control-icon control-icon--log" aria-hidden="true">
-          <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 5H25V27H8ZM12 5V27M5 9H10M5 16H10M5 23H10M16 11H21M16 15H20"/></svg>
+      <a class="control-key" href="#activity" data-section-target="activity" aria-controls="activity" aria-label="Field Notes">
+        <span class="control-key__face" aria-hidden="true">
+          <span class="control-key__lamp" aria-hidden="true"></span>
+          <span class="control-icon control-icon--log" aria-hidden="true">
+            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 5H25V27H8ZM12 5V27M5 9H10M5 16H10M5 23H10M16 11H21M16 15H20"/></svg>
+          </span>
+          <span class="control-key__label" aria-hidden="true">Notes</span>
         </span>
-        <span class="control-key__label" aria-hidden="true">Field</span>
-        <span class="control-key__tooltip">Field archive</span>
+        <span class="control-key__tooltip">Field Notes</span>
       </a>
       <a class="control-key" href="#creative" data-section-target="creative" aria-controls="creative" aria-label="Photography">
-        <span class="control-key__lamp" aria-hidden="true"></span>
-        <span class="control-key__index" aria-hidden="true">03</span>
-        <span class="control-icon control-icon--camera" aria-hidden="true">
-          <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 10H9L11 6H21L23 10H27.5V26H4.5Z"/><circle cx="16" cy="18" r="5.5"/><path d="M23.5 13H24.5"/></svg>
+        <span class="control-key__face" aria-hidden="true">
+          <span class="control-key__lamp" aria-hidden="true"></span>
+          <span class="control-icon control-icon--camera" aria-hidden="true">
+            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 10H9L11 6H21L23 10H27.5V26H4.5Z"/><circle cx="16" cy="18" r="5.5"/><path d="M23.5 13H24.5"/></svg>
+          </span>
+          <span class="control-key__label" aria-hidden="true">Photo</span>
         </span>
-        <span class="control-key__label" aria-hidden="true">Photo</span>
         <span class="control-key__tooltip">Photography</span>
       </a>
       <a class="control-key" href="#contact" data-section-target="contact" aria-controls="contact" aria-label="Contact">
-        <span class="control-key__lamp" aria-hidden="true"></span>
-        <span class="control-key__index" aria-hidden="true">04</span>
-        <span class="control-icon control-icon--contact" aria-hidden="true">
-          <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 7.5H27V24.5H8ZM8 7.5L17.5 16L27 7.5M3 12H8M3 20H8"/></svg>
+        <span class="control-key__face" aria-hidden="true">
+          <span class="control-key__lamp" aria-hidden="true"></span>
+          <span class="control-icon control-icon--contact" aria-hidden="true">
+            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 7.5H27V24.5H8ZM8 7.5L17.5 16L27 7.5M3 12H8M3 20H8"/></svg>
+          </span>
+          <span class="control-key__label" aria-hidden="true">Mail</span>
         </span>
-        <span class="control-key__label" aria-hidden="true">Mail</span>
         <span class="control-key__tooltip">Contact</span>
       </a>
     </nav>
@@ -253,69 +273,59 @@
       <span class="control-bank__slot"></span>
       <span class="control-bank__shuttle"></span>
     </div>
-    <button class="sound-key" type="button" data-sound-toggle aria-pressed="false" aria-label="Turn interface sound on">
-      <span aria-hidden="true"></span>
-      <small>SND</small>
-    </button>
   </aside>
 
   <div class="machine-shell">
-    <div class="machine-shell__rail machine-shell__rail--left" aria-hidden="true"></div>
-    <div class="machine-shell__rail machine-shell__rail--right" aria-hidden="true"></div>
+    <div class="machine-shell__rail" aria-hidden="true"></div>
 
-    <header class="machine-status" aria-label="System status">
-      <div class="machine-status__mark" aria-label="Nathan Hor system mark">
-        <svg class="maker-mark maker-mark--header" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.1 25.5C5.9 23.8 11.6 4.9 12.5 4.5C13 4.2 13.3 5.1 13.5 7.3C14.4 16.9 13.8 27.3 16.1 28.5C17.8 29.4 21.6 7.4 24.4 3.5C25.1 2.4 25.5 2.6 26.1 2.9"/></svg>
-        <small>02—01</small>
-      </div>
-      <div class="machine-status__readout">
-        <span data-current-code>00</span>
-        <p data-current-section>Home / Identity</p>
-      </div>
-      <div class="machine-status__telemetry" aria-hidden="true">
-        <span><i></i> SYS ONLINE</span>
-        <span>MY / 03.1390° N</span>
-        <span data-clock>00:00:00</span>
+    <header class="machine-status" aria-label="Terminal status">
+      <div class="terminal-strip">
+        <div class="terminal-strip__readouts">
+          <span data-current-section>Home</span>
+          <time data-clock>00:00:00</time>
+        </div>
+        <i class="terminal-strip__scan" aria-hidden="true"></i>
       </div>
     </header>
 
     <main id="main-content" class="machine-rack" tabindex="-1">
-      <section id="hero" class="rack-section rack-section--hero is-active" data-section-code="00" data-section-label="Home / Identity" aria-labelledby="hero-title">
-        <div class="rack-section__seam rack-section__seam--top" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="blast-door" data-blast-door aria-hidden="true">
+        <div class="blast-door__leaf blast-door__leaf--left"><i class="blast-door__lock"><b></b></i></div>
+        <div class="blast-door__leaf blast-door__leaf--right"><i class="blast-door__keeper"></i></div>
+      </div>
+      <section id="hero" class="rack-section rack-section--hero is-active" data-section-code="00" data-section-label="Home" aria-labelledby="hero-title">
         <div class="rack-section__inner">
           <div class="hero-copy">
-            <p class="eyebrow"><span>Portfolio system</span> / 2026</p>
-            <p class="hero-copy__serial">Creative unit 0201—MY</p>
-            <h1 id="hero-title"><span>Nathan</span> Hor</h1>
+            <div class="hero-copy__identity">
+              <h1 id="hero-title"><span>Nathan</span> Hor</h1>
+              <img src="./img/service-gripper.svg" class="hero-copy__schematic" width="180" height="125" alt="">
+            </div>
             <p class="hero-copy__role" aria-label="Roles: Creative Technologist, AR Developer, Agentic AI Builder, Full-Stack Developer, Photographer">
               <span aria-hidden="true">&gt;</span><b data-role-readout aria-hidden="true">CREATIVE TECHNOLOGIST</b><i aria-hidden="true">_</i>
             </p>
-            <p class="hero-copy__intro">Agora Ambassador Malaysia building agentic AI systems, augmented-reality experiences and full-stack products. Currently shaping creative technology at Synapze.</p>
+            <p class="hero-copy__intro">Agora Ambassador Malaysia building agentic AI systems, augmented-reality experiences and hardware devices. Cohort 1 of Malaysian.AI </p>
             <div class="hero-copy__actions">
-              <a class="machine-button machine-button--social" href="https://github.com/NathanHor22" target="_blank" rel="noopener noreferrer"><span>GitHub</span><i aria-hidden="true">GH</i></a>
-              <a class="machine-button machine-button--social" href="https://www.linkedin.com/in/nathan-hor-99a27a205/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><i aria-hidden="true">LI</i></a>
-              <a class="machine-button machine-button--social" href="https://www.instagram.com/nathanhor22/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><i aria-hidden="true">IG</i></a>
+              <a class="panel-command machine-button machine-button--social" href="https://github.com/NathanHor22" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a class="panel-command machine-button machine-button--social" href="https://www.linkedin.com/in/nathan-hor-99a27a205/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+              <a class="panel-command machine-button machine-button--social" href="https://www.instagram.com/nathanhor22/" target="_blank" rel="noopener noreferrer">Instagram</a>
             </div>
           </div>
 
           <div class="identity-terminal" aria-label="NH frequency and video counter">
-            <div class="identity-terminal__latch identity-terminal__latch--a" aria-hidden="true"></div>
-            <div class="identity-terminal__latch identity-terminal__latch--b" aria-hidden="true"></div>
-            <div class="identity-terminal__side-vent identity-terminal__side-vent--left" aria-hidden="true"></div>
-            <div class="identity-terminal__side-vent identity-terminal__side-vent--right" aria-hidden="true"></div>
+            <div class="identity-terminal__side-grip" aria-hidden="true"></div>
             <div class="identity-terminal__bezel">
               <div class="identity-terminal__heading">
-                <span>NH Model FC-0201 / Frequency + Video Counter</span>
-                <small>70 MHz / CH-01</small>
+                <span><b>Video terminal</b></span>
+                <small>Frequency counter</small>
               </div>
               <div class="identity-terminal__instrument">
                 <div class="identity-terminal__display-bay">
-                  <div class="identity-terminal__screen" data-portrait-screen>
+                  <div class="identity-terminal__screen" id="operator-screen" data-portrait-screen>
                     <img src="./img/hor.png" alt="Portrait of Nathan Hor" width="720" height="720" fetchpriority="high">
                     <canvas id="radar-canvas" data-portrait-source="./img/hor.png" aria-label="Optional Snake diagnostic game. Use arrow keys or W A S D to steer." hidden></canvas>
                     <div class="identity-terminal__scan" aria-hidden="true"></div>
                     <div class="identity-terminal__static" aria-hidden="true"></div>
-                    <p class="identity-terminal__screen-label"><span>Subject acquired</span><b>NH-0201</b></p>
+                    <p class="identity-terminal__screen-label"><span>Operator</span><b>Nathan Hor</b></p>
                   </div>
                   <div class="identity-terminal__readout" aria-hidden="true">
                     <span><small>Frequency</small><b data-diagnostic-frequency>02.010 MHz</b></span>
@@ -324,19 +334,23 @@
                   </div>
                 </div>
                 <div class="identity-terminal__service-bay">
-                  <div class="identity-terminal__membrane" aria-hidden="true">
-                    <span>FREQ</span><span>PERIOD</span><span>GATE</span><span>HOLD</span><span>RESET</span><span>LOCAL</span>
+                  <div class="identity-terminal__membrane" role="group" aria-label="Video controls">
+                    <button type="button" data-video-raster aria-pressed="true" aria-controls="operator-screen">Raster</button>
+                    <button type="button" data-video-polarity aria-pressed="false" aria-controls="operator-screen">Invert</button>
                   </div>
-                  <div class="identity-terminal__dial" aria-hidden="true"><i></i><small>Range / select</small></div>
+                  <label class="identity-terminal__dial">
+                    <i aria-hidden="true"></i>
+                    <input type="range" min="70" max="130" step="5" value="100" aria-label="Video gain" aria-valuetext="100 percent" aria-controls="operator-screen" data-video-gain>
+                    <small>Gain <output data-gain-value>100%</output></small>
+                  </label>
                   <div class="identity-terminal__indicators" aria-hidden="true">
                     <span><i></i>POWER</span><span><i></i>TRIG</span><span><i></i>MEM</span>
                   </div>
                   <div class="identity-terminal__controls">
-                    <button type="button" class="service-key" data-diagnostic-start aria-controls="radar-canvas">
-                      <i aria-hidden="true"></i>
+                    <button type="button" class="panel-command service-key" data-diagnostic-start aria-controls="radar-canvas">
                       Run diagnostic
                     </button>
-                    <button type="button" class="service-key service-key--exit" data-diagnostic-exit hidden>
+                    <button type="button" class="panel-command service-key service-key--exit" data-diagnostic-exit hidden>
                       Exit diagnostic
                     </button>
                   </div>
@@ -346,170 +360,152 @@
             <div class="identity-terminal__vent" aria-hidden="true"></div>
           </div>
         </div>
-        <div class="rack-section__footer" aria-hidden="true">
-          <span>Personal computer / XT architecture study</span>
-          <b>Use the section keys to change units</b>
-        </div>
       </section>
 
-      <section id="projects" class="rack-section rack-section--projects" data-section-code="01" data-section-label="Selected projects" aria-labelledby="projects-title">
-        <div class="rack-section__seam rack-section__seam--top" aria-hidden="true"><i></i><i></i><i></i></div>
-        <header class="section-heading">
-          <p class="eyebrow">01 / Selected work</p>
-          <h2 id="projects-title">Projects</h2>
-        </header>
+      <section id="projects" class="rack-section rack-section--projects" data-section-code="01" data-section-label="Projects" aria-labelledby="projects-title">
         <div class="project-browser">
-          <button class="project-browser__mobile-back" type="button" data-project-back aria-hidden="true">&larr; Project directory</button>
-          <div class="project-index" aria-label="Choose a project">
-            <button class="project-index__item is-selected" type="button" data-project="synapze" aria-pressed="true"><span>01</span><b>Synapze</b><small>Production web</small></button>
-            <button class="project-index__item" type="button" data-project="jaga" aria-pressed="false"><span>02</span><b>Jaga</b><small>Safety AI</small></button>
-            <button class="project-index__item" type="button" data-project="afa" aria-pressed="false"><span>03</span><b>AFA Tunnel</b><small>WebAR</small></button>
-            <button class="project-index__item" type="button" data-project="gallery" aria-pressed="false"><span>04</span><b>Gesture Gallery</b><small>Computer vision</small></button>
-            <button class="project-index__item" type="button" data-project="purrmit" aria-pressed="false"><span>05</span><b>Purrmit</b><small>Agentic AI</small></button>
-            <button class="project-index__item" type="button" data-project="persephone" aria-pressed="false"><span>06</span><b>Persephone</b><small>Wearable AI</small></button>
-            <button class="project-index__item" type="button" data-project="tenun" aria-pressed="false"><span>07</span><b>Tenun</b><small>Full-stack</small></button>
-          </div>
-          <div class="project-workspace">
-            <div class="project-preview">
-              <div class="project-preview__bar">
-                <span data-project-code>REC—01</span>
-                <p><i aria-hidden="true"></i><span data-project-state>Remote session standing by</span></p>
-                <button type="button" data-project-reload aria-label="Reload live application">Reload</button>
-              </div>
-              <div class="project-preview__stage">
-                <div class="project-preview__viewport">
-                  <iframe data-project-frame src="about:blank" title="Synapze live application" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="camera; microphone; fullscreen; autoplay; clipboard-read; clipboard-write; xr-spatial-tracking" allowfullscreen></iframe>
-                  <video data-project-video muted loop playsinline preload="metadata" hidden></video>
-                  <button type="button" class="project-preview__play" data-video-toggle aria-label="Play project video" hidden><span aria-hidden="true"></span></button>
-                  <div class="project-preview__external-notice" data-project-external-notice hidden>
-                    <span>EXT / FRAME POLICY LOCKED</span>
-                    <strong>Direct application window required</strong>
-                    <p>This deployment blocks framed sessions. Open the live application to start its camera-enabled experience.</p>
-                  </div>
-                  <a class="project-preview__external" data-project-external href="https://www.synapzemy.com/" target="_blank" rel="noopener noreferrer">Open full application <span>↗</span></a>
-                  <div class="project-preview__shutter" aria-hidden="true"><i></i><i></i></div>
-                </div>
+          <header class="project-screen-bar">
+            <h2 id="projects-title">Projects</h2>
+            <p class="project-screen-hint">Select a project</p>
+            <button class="panel-command" type="button" data-project-back hidden>Back to globe</button>
+          </header>
+          <div class="project-navigation" role="group" aria-label="Project navigation"></div>
+          <div class="project-bay">
+            <div class="project-selector">
+              <div class="project-index" role="group" aria-label="Project globe">
+                <button class="project-index__item" type="button" data-project="synapze" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/synapze.webp" alt="" loading="lazy"><b>Synapze</b></button>
+                <button class="project-index__item" type="button" data-project="jaga" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/jaga.webp" alt="" loading="lazy"><b>Jaga</b></button>
+                <button class="project-index__item" type="button" data-project="afa" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/afa.webp" alt="" loading="lazy"><b>AFA Tunnel</b></button>
+                <button class="project-index__item" type="button" data-project="tomato-riot" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/tomato-riot.webp" alt="" loading="lazy"><b>Tomato Riot</b></button>
+                <button class="project-index__item" type="button" data-project="game-frontend-skills" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/game-frontend-skills.webp" alt="" loading="lazy"><b>Game Frontend Skills</b></button>
+                <button class="project-index__item" type="button" data-project="persephone" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/persephone.webp" alt="" loading="lazy"><b>Persephone</b></button>
+                <button class="project-index__item" type="button" data-project="spider-man" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/spider-man.webp" alt="" loading="lazy"><b>Spider Swing</b></button>
+                <button class="project-index__item" type="button" data-project="hardware-agent" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/hardware-agent.webp" alt="" loading="lazy"><b>Hardware Agent</b></button>
               </div>
             </div>
-            <article class="project-report" aria-live="polite">
-              <header class="project-report__heading">
-                <div>
-                  <p class="project-report__award" data-project-award>Production system · Creative technology</p>
-                  <h3 data-project-title>Synapze Website Rebuild</h3>
-                </div>
-                <ul data-project-tags><li>AEO</li><li>Maps API</li><li>Web</li></ul>
+            <article class="project-workspace" id="project-workspace" aria-labelledby="project-detail-title" inert>
+              <header class="project-workspace__heading">
+                <h3 id="project-detail-title" data-project-title tabindex="-1"></h3>
+                <a class="panel-command project-address" data-project-address target="_blank" rel="noopener noreferrer" hidden>Link to project</a>
               </header>
-              <ol class="project-report__points">
-                <li><span>01 / Objective</span><p data-project-objective>Rebuild Synapze's public website around clear discovery and purposeful event storytelling.</p></li>
-                <li><span>02 / System</span><p data-project-system>A responsive production site with answer-engine optimisation and location integrations.</p></li>
-                <li><span>03 / Result</span><p data-project-result>A live production platform supporting Synapze's projects, services and regional presence.</p></li>
-              </ol>
-              <div class="project-report__links">
-                <a data-project-live href="https://www.synapzemy.com/" target="_blank" rel="noopener noreferrer">Open live application <span>↗</span></a>
-                <a data-project-repository href="https://github.com/NathanHor22/Synapze-testing-site-pre-prod" target="_blank" rel="noopener noreferrer">Open repository <span>↗</span></a>
+              <div class="project-preview__viewport">
+                <iframe data-project-frame src="about:blank" title="Live project" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="camera; microphone; fullscreen; autoplay; clipboard-read; clipboard-write; xr-spatial-tracking" allowfullscreen hidden></iframe>
+                <video data-project-video muted loop playsinline preload="metadata" hidden></video>
+                <section class="project-reader" data-project-reader aria-label="Repository documents" hidden>
+                  <p class="project-reader__purpose" data-reader-purpose></p>
+                  <div class="project-reader__tabs" role="tablist" aria-label="Repository documentation">
+                    <button type="button" role="tab" id="reader-readme-tab" aria-controls="reader-readme" aria-selected="true">README.md</button>
+                    <button type="button" role="tab" id="reader-files-tab" aria-controls="reader-files" aria-selected="false" tabindex="-1">Key files</button>
+                  </div>
+                  <div class="project-reader__page" id="reader-readme" role="tabpanel" aria-labelledby="reader-readme-tab" tabindex="0">
+                    <div class="project-reader__prose" data-reader-content></div>
+                    <a class="project-reader__original" data-reader-original target="_blank" rel="noopener noreferrer">Read on GitHub</a>
+                  </div>
+                  <div class="project-reader__page" id="reader-files" role="tabpanel" aria-labelledby="reader-files-tab" tabindex="0" hidden>
+                    <ul class="project-reader__files" data-reader-files></ul>
+                  </div>
+                </section>
               </div>
+              <footer class="project-workspace__footer">
+                <p data-project-description></p>
+                <div class="project-report__links">
+                  <a class="panel-command" data-project-repository target="_blank" rel="noopener noreferrer" hidden>View source</a>
+                  <button class="panel-command" type="button" data-project-reload hidden>Reload preview</button>
+                  <button class="panel-command" type="button" data-video-toggle hidden>Play video</button>
+                </div>
+              </footer>
             </article>
           </div>
         </div>
-        <div class="rack-section__footer" aria-hidden="true"><span>Application archive / live and recorded sessions</span><b>07 records mounted</b></div>
       </section>
 
-      <section id="activity" class="rack-section rack-section--activity" data-section-code="02" data-section-label="Field archive" aria-labelledby="activity-title">
-        <div class="rack-section__seam rack-section__seam--top" aria-hidden="true"><i></i><i></i><i></i></div>
+      <section id="activity" class="rack-section rack-section--activity" data-section-code="02" data-section-label="Field Notes" aria-labelledby="activity-title">
         <header class="section-heading">
-          <p class="eyebrow">02 / Operational records</p>
-          <h2 id="activity-title">Data Logs</h2>
+          <h2 id="activity-title">Field Notes</h2>
+          <span class="field-archive__collection" data-field-collection>Filed 0 / 3</span>
         </header>
-        <div class="field-archive" data-field-archive role="region" aria-labelledby="field-archive-label">
-          <header class="field-archive__status">
-            <div><i aria-hidden="true"></i><span id="field-archive-label">Field record directory</span></div>
-            <p><span data-field-position>01 / 03</span><b data-field-state>Directory ready</b></p>
-          </header>
+        <div class="field-archive" data-field-archive>
           <div class="field-archive__directory" data-field-directory>
             <button class="field-record is-selected" type="button" data-field-record="aws" aria-expanded="false" aria-controls="field-detail-aws">
-              <span class="field-record__id">LOG-250817</span><span class="field-record__meta">FIELD / BUILD<br><small>KUALA LUMPUR</small></span><strong>Operation Purrmit</strong><span class="field-record__status">TOP 03 / 47</span><i aria-hidden="true">&gt;</i>
+              <span class="field-record__id"><time datetime="2025-08-17">17 Aug 2025</time> <span class="field-record__filed">Filed</span></span>
+              <strong>Operation Purrmit</strong><span class="field-record__status">Top 3 of 47 teams</span>
             </button>
             <button class="field-record" type="button" data-field-record="freedom" aria-expanded="false" aria-controls="field-detail-freedom">
-              <span class="field-record__id">LOG-250531</span><span class="field-record__meta">DEPLOYMENT<br><small>PENANG</small></span><strong>Freedom 250 WebAR</strong><span class="field-record__status">DEPLOYED</span><i aria-hidden="true">&gt;</i>
+              <span class="field-record__id"><time datetime="2025-05-31">31 May 2025</time> <span class="field-record__filed">Filed</span></span>
+              <strong>Freedom 250 WebAR</strong><span class="field-record__status">Deployed</span>
             </button>
             <button class="field-record" type="button" data-field-record="dollar" aria-expanded="false" aria-controls="field-detail-dollar">
-              <span class="field-record__id">LOG-250412</span><span class="field-record__meta">EXPERIMENT<br><small>SINGAPORE</small></span><strong>One-Dollar Business</strong><span class="field-record__status">COMPLETE</span><i aria-hidden="true">&gt;</i>
+              <span class="field-record__id"><time datetime="2025-04-12">12 Apr 2025</time> <span class="field-record__filed">Filed</span></span>
+              <strong>One-Dollar Business</strong><span class="field-record__status">Complete</span>
             </button>
-            <div class="field-archive__directory-help" aria-hidden="true"><span>UP/DOWN SELECT</span><span>ENTER/RIGHT OPEN</span><span>HOME/END JUMP</span></div>
           </div>
           <div class="field-archive__stage" data-field-stage aria-hidden="true" inert>
             <article id="field-detail-aws" class="field-dossier" data-field-detail="aws" hidden>
-              <header class="field-dossier__toolbar"><button type="button" data-field-back>&larr; Return</button><span>LOG-250817 / COMPLETE</span><b>CLASS: BUILD TEST</b></header>
-              <div class="field-dossier__body">
-                <div class="field-dossier__text" tabindex="0">
+              <header class="field-dossier__toolbar"><button class="panel-command" type="button" data-field-back>Return to notes</button></header>
+              <div class="field-dossier__body" tabindex="0">
+                <div class="field-dossier__text">
                   <p class="field-dossier__kicker">Operation / Purrmit</p><h3>Top 3 of 47 teams at AWS Malaysia</h3>
                   <dl class="field-dossier__facts"><div><dt>Date</dt><dd>17 August 2025</dd></div><div><dt>Location</dt><dd>Kuala Lumpur</dd></div><div><dt>Status</dt><dd>Top 3 finalist</dd></div></dl>
                   <h4>Objective</h4><p>Build a practical response to slow hospital guarantee-letter administration during the Lovable Vibeathon KL.</p>
                   <h4>Field notes</h4><p>I used the compressed build window to shape Purrmit: an agentic copilot designed to help clear guarantee-letter paperwork and reconcile operational records. The focus was a real sequence of work rather than a chatbot placed over an unchanged process.</p>
                   <h4>Outcome</h4><p>The project placed Top 3 out of 47 teams at AWS Malaysia. It strengthened my interest in agentic systems that operate inside existing workflows and make administrative work easier to understand.</p>
                   <h4>Systems used</h4><p>Agentic AI / Healthcare operations / Workflow automation</p>
-                  <a href="https://www.linkedin.com/feed/update/urn:li:activity:7464598969957068800/" target="_blank" rel="noopener noreferrer">Source attachment &nearr;</a>
+                  <a class="panel-command" href="https://www.linkedin.com/feed/update/urn:li:activity:7464598969957068800/" target="_blank" rel="noopener noreferrer">View LinkedIn post</a>
                 </div>
-                <figure class="field-dossier__media"><img src="./img/aws.jpeg" alt="Nathan's team presenting at AWS Malaysia" loading="lazy" decoding="async"><figcaption>Asset 01 / AWS Malaysia presentation</figcaption></figure>
+                <figure class="field-dossier__media"><img src="./img/aws.jpeg" alt="Nathan at AWS Malaysia" loading="lazy" decoding="async"><figcaption>AWS Malaysia presentation</figcaption></figure>
               </div>
             </article>
             <article id="field-detail-freedom" class="field-dossier" data-field-detail="freedom" hidden>
-              <header class="field-dossier__toolbar"><button type="button" data-field-back>&larr; Return</button><span>LOG-250531 / DEPLOYED</span><b>CLASS: SPATIAL MEDIA</b></header>
-              <div class="field-dossier__body">
-                <div class="field-dossier__text" tabindex="0">
+              <header class="field-dossier__toolbar"><button class="panel-command" type="button" data-field-back>Return to notes</button></header>
+              <div class="field-dossier__body" tabindex="0">
+                <div class="field-dossier__text">
                   <p class="field-dossier__kicker">Deployment / Freedom 250</p><h3>A physical postcard with a spatial memory layer</h3>
                   <dl class="field-dossier__facts"><div><dt>Date</dt><dd>31 May 2025</dd></div><div><dt>Location</dt><dd>Penang</dd></div><div><dt>Status</dt><dd>Deployed</dd></div></dl>
                   <h4>Objective</h4><p>Connect a physical keepsake to an interactive WebAR experience without losing the immediacy of the printed object.</p>
                   <h4>Field notes</h4><p>I treated the postcard as the interface. Scanning it opens the spatial media layer, allowing the print, location and digital content to work as one experience rather than separate pieces.</p>
                   <h4>Outcome</h4><p>The Freedom 250 postcard was deployed as an interactive experience. The project became a useful study in making augmented reality understandable through a familiar physical object.</p>
                   <h4>Systems used</h4><p>WebAR / Physical-digital interaction / Spatial storytelling</p>
-                  <a href="https://www.linkedin.com/feed/update/urn:li:activity:7462019153814720512/" target="_blank" rel="noopener noreferrer">Source attachment &nearr;</a>
+                  <a class="panel-command" href="https://www.linkedin.com/feed/update/urn:li:activity:7462019153814720512/" target="_blank" rel="noopener noreferrer">View LinkedIn post</a>
                 </div>
-                <figure class="field-dossier__media"><video src="./img/web/video/AR.mp4" muted loop controls playsinline preload="metadata" poster="./img/Presence postcard.jpg" aria-label="Freedom 250 WebAR postcard demonstration"></video><figcaption>Asset 02 / WebAR field demonstration</figcaption></figure>
+                <figure class="field-dossier__media"><video src="./img/web/video/AR.mp4" muted loop controls playsinline preload="metadata" poster="./img/Presence postcard.jpg" aria-label="Freedom 250 WebAR postcard demonstration"></video><figcaption>WebAR field demonstration</figcaption></figure>
               </div>
             </article>
             <article id="field-detail-dollar" class="field-dossier" data-field-detail="dollar" hidden>
-              <header class="field-dossier__toolbar"><button type="button" data-field-back>&larr; Return</button><span>LOG-250412 / COMPLETE</span><b>CLASS: MARKET TEST</b></header>
-              <div class="field-dossier__body">
-                <div class="field-dossier__text" tabindex="0">
+              <header class="field-dossier__toolbar"><button class="panel-command" type="button" data-field-back>Return to notes</button></header>
+              <div class="field-dossier__body" tabindex="0">
+                <div class="field-dossier__text">
                   <p class="field-dossier__kicker">Experiment / One-Dollar Business</p><h3>From an idea to SGD33 in one day</h3>
                   <dl class="field-dossier__facts"><div><dt>Date</dt><dd>12 April 2025</dd></div><div><dt>Location</dt><dd>Singapore</dd></div><div><dt>Status</dt><dd>Complete</dd></div></dl>
                   <h4>Objective</h4><p>Test how quickly a small idea could be packaged, presented and turned into real revenue during Carousell's AI.SEA Sprint.</p>
                   <h4>Field notes</h4><p>The experiment deliberately kept the business constraint small. That made speed, clarity and actual customer response more important than adding features for their own sake.</p>
                   <h4>Outcome</h4><p>The test reached SGD33, approximately RM100, in nine hours. It was a compact reminder that a working offer and a real response are more valuable than a polished concept that never leaves the screen.</p>
                   <h4>Systems used</h4><p>Rapid validation / Product framing / Same-day market test</p>
-                  <a href="https://www.linkedin.com/feed/update/urn:li:activity:7451796790137344000/" target="_blank" rel="noopener noreferrer">Source attachment &nearr;</a>
+                  <a class="panel-command" href="https://www.linkedin.com/feed/update/urn:li:activity:7451796790137344000/" target="_blank" rel="noopener noreferrer">View LinkedIn post</a>
                 </div>
-                <figure class="field-dossier__media"><img src="./img/carousel.jpeg" alt="AI.SEA one-dollar sprint project display" loading="lazy" decoding="async"><figcaption>Asset 03 / AI.SEA sprint record</figcaption></figure>
+                <figure class="field-dossier__media"><img src="./img/carousel.jpeg" alt="Nathan at Carousell's AI.SEA sprint" loading="lazy" decoding="async"><figcaption>AI.SEA sprint</figcaption></figure>
               </div>
             </article>
           </div>
-          <div class="field-archive__hardware-controls">
-            <button type="button" data-field-step="-1" aria-label="Select previous field record">&uarr;</button><span><i aria-hidden="true"></i>LOCAL RECORD CONTROL</span><button type="button" data-field-step="1" aria-label="Select next field record">&darr;</button>
-          </div>
         </div>
-        <div class="rack-section__footer" aria-hidden="true"><span>Field recorder / local archive</span><b>03 dossiers mounted</b></div>
       </section>
 
       <section id="creative" class="rack-section rack-section--creative" data-section-code="03" data-section-label="Photography" aria-labelledby="creative-title">
-        <div class="rack-section__seam rack-section__seam--top" aria-hidden="true"><i></i><i></i><i></i></div>
         <header class="section-heading">
-          <p class="eyebrow">03 / Visual memory</p>
-          <h2 id="creative-title">Visual archive</h2>
+          <h2 id="creative-title">Photography</h2>
         </header>
         <div class="photo-console">
           <div class="photo-console__categories" aria-label="Photography categories">
-            <button type="button" class="is-selected" data-photo-category="sports" aria-pressed="true"><span>01</span>Sports</button>
-            <button type="button" data-photo-category="posters" aria-pressed="false"><span>02</span>Posters</button>
-            <button type="button" data-photo-category="street" aria-pressed="false"><span>03</span>Street</button>
-            <button type="button" data-photo-category="events" aria-pressed="false"><span>04</span>Events</button>
+            <button type="button" class="is-selected" data-photo-category="sports" aria-pressed="true">Sports</button>
+            <button type="button" data-photo-category="posters" aria-pressed="false">Posters</button>
+            <button type="button" data-photo-category="street" aria-pressed="false">Street</button>
+            <button type="button" data-photo-category="events" aria-pressed="false">Events</button>
           </div>
           <figure class="photo-console__viewer">
             <div class="photo-console__frame" tabindex="0" role="group" aria-label="Photography preview. Use left and right arrow keys to change photographs.">
               <img data-photo-preview src="./img/web/Sports/sports1.jpg" alt="Athlete competing on an indoor court" width="1067" height="1600">
               <div class="photo-console__shutter" aria-hidden="true"><i></i><i></i></div>
             </div>
-            <figcaption><span data-photo-caption>Sports study 01</span><b data-photo-counter>01 / 05</b></figcaption>
+            <figcaption><span data-photo-caption>Athlete competing on an indoor court</span><b data-photo-counter>1 of 5</b></figcaption>
           </figure>
           <div class="photo-console__contact" data-photo-contact aria-label="Choose a photograph">
             <button type="button" class="is-selected" data-photo-index="0" aria-label="View sports photograph 1"><img src="./img/web/Sports/sports1.jpg" alt="" loading="lazy"></button>
@@ -519,41 +515,60 @@
             <button type="button" data-photo-index="4" aria-label="View sports photograph 5"><img src="./img/web/Sports/sports5.jpg" alt="" loading="lazy"></button>
           </div>
         </div>
-        <a class="photo-console__archive-link" href="https://www.instagram.com/nathanhor22/" target="_blank" rel="noopener noreferrer">
-          <span><small>Auxiliary optical archive</small><b>@NATHANHOR22 / INSTAGRAM</b></span>
-          <strong>Open continuous visual log &nearr;</strong>
-          <i aria-hidden="true">LINK READY</i>
-        </a>
-        <div class="rack-section__footer" aria-hidden="true"><span>Optical memory / 04 cartridges</span><b>20 frames indexed</b></div>
+        <a class="panel-command photo-console__archive-link" href="https://www.instagram.com/nathanhor22/" target="_blank" rel="noopener noreferrer">More on Instagram</a>
       </section>
 
       <section id="contact" class="rack-section rack-section--contact" data-section-code="04" data-section-label="Contact" aria-labelledby="contact-title">
-        <div class="rack-section__seam rack-section__seam--top" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="contact-console">
           <header class="contact-console__header">
-            <p class="eyebrow">04 / Communications</p>
-            <span>PORT COM1 / 9600 BAUD</span>
+            <p class="eyebrow">Contact</p>
           </header>
           <div class="contact-terminal">
-            <p><span>&gt;</span> INITIALISING COMMUNICATION PORT...</p>
-            <p><span>&gt;</span> HANDSHAKE ........................ <b>[READY]</b></p>
-            <p><span>&gt;</span> OPERATOR ........................ NATHAN HOR</p>
-            <p><span>&gt;</span> LOCATION ........................ KUALA LUMPUR, MY</p>
+            <dl class="contact-terminal__directory">
+              <dt>Operator</dt><dd>Nathan Hor</dd>
+              <dt>Location</dt><dd>Kuala Lumpur, MY</dd>
+            </dl>
             <h2 id="contact-title">Let’s build something.</h2>
             <p class="contact-terminal__prompt"><span>&gt;</span> MAILTO: <a href="mailto:nathanhor2001@gmail.com">nathanhor2001@gmail.com</a><i aria-hidden="true">_</i></p>
           </div>
           <div class="contact-console__actions">
-            <button type="button" class="machine-button machine-button--primary" data-copy-email data-email="nathanhor2001@gmail.com"><span>Copy address</span><i aria-hidden="true">CPY</i></button>
-            <a class="machine-button" href="mailto:nathanhor2001@gmail.com"><span>Open mail client</span><i aria-hidden="true">COM1</i></a>
+            <button type="button" class="panel-command machine-button machine-button--primary" data-copy-email data-email="nathanhor2001@gmail.com"><span>Copy address</span></button>
+            <a class="panel-command machine-button" href="mailto:nathanhor2001@gmail.com">Open mail client</a>
           </div>
         </div>
         <footer class="site-footer">
           <span>© 2026 Nathan Hor</span>
-          <p>NH/OS communications terminal</p>
+          <p>Communications terminal</p>
           <span>Carrier detected / ready</span>
         </footer>
       </section>
     </main>
+    <aside class="rack-plenum" aria-label="Cabinet controls" data-rack-services>
+      <div class="rack-fan" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <g class="rack-fan__rotor" data-rack-rotor>
+            <defs><path id="rack-fan-blade" d="M23 21C17 18 15 12 18 5C24 2 31 3 35 7C26 8 29 17 26 21Z"/></defs>
+            <use href="#rack-fan-blade"/><use href="#rack-fan-blade" transform="rotate(72 24 24)"/>
+            <use href="#rack-fan-blade" transform="rotate(144 24 24)"/><use href="#rack-fan-blade" transform="rotate(216 24 24)"/>
+            <use href="#rack-fan-blade" transform="rotate(288 24 24)"/>
+          </g>
+          <g class="rack-fan__guard" fill="none"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="12"/><path d="m6 6 36 36m0-36L6 42"/></g>
+          <circle cx="24" cy="24" r="4" fill="#aaa79d"/>
+        </svg>
+      </div>
+      <div class="rack-plenum__intake" aria-hidden="true"></div>
+      <div class="rack-thermal" role="group" aria-label="Simulated cabinet temperature">
+        <span>Cabinet</span><b data-rack-temperature>34°C</b>
+        <span class="rack-thermal__state" role="status" data-rack-thermal-state>Normal</span>
+      </div>
+      <button class="rack-rocker" type="button" data-rack-fan-switch aria-label="Cabinet fans" aria-pressed="true">
+        <span class="rack-rocker__lever" aria-hidden="true"></span><span>Fans</span>
+      </button>
+      <button class="rack-rocker" type="button" data-rack-light-switch aria-controls="main-content" aria-pressed="true">
+        <span class="rack-rocker__lever" aria-hidden="true"></span><span>Lights</span>
+      </button>
+      <div class="rack-plenum__drive" aria-hidden="true"><i></i></div>
+    </aside>
   </div>
 
   <div class="sr-status" data-sr-status aria-live="polite"></div>
