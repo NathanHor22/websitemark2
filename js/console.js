@@ -49,7 +49,9 @@ function portraitReel(reduced, moving) {
   const context = canvas.getContext('2d');
   const original = button.previousElementSibling;
   const sheet = new Image();
-  sheet.src = './img/web/portrait-reel.png';
+  sheet.fetchPriority = 'low';
+  sheet.decoding = 'async';
+  sheet.src = './img/web/portrait-reel.webp';
   // Source rectangles are fractions of the contact sheet. The speaker's
   // pointing hand crosses the centre seam, and needs a wider aperture.
   const frames = [

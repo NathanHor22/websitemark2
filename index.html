@@ -182,12 +182,72 @@
   </script>
 
   <link rel="icon" type="image/svg+xml" href="./img/maker-mark.svg">
-  <link rel="stylesheet" href="./output.css">
-  <link rel="stylesheet" href="./operator-controls.css">
-  <link rel="stylesheet" href="./cabinet-themes.css">
-  <link rel="stylesheet" href="./cabinet-finish.css">
-  <link rel="stylesheet" href="./archive-instruments.css">
-  <link rel="stylesheet" href="./keycaps.css">
+  <style>
+    /* Power-on console. The opaque backdrop is in place before the rack is parsed. */
+    .cold-start, .cold-start * { box-sizing: border-box; }
+    .cold-start {
+      width: min(900px, calc(100vw - 32px));
+      height: min(620px, calc(100dvh - 32px));
+      max-width: none;
+      max-height: none;
+      margin: auto;
+      padding: clamp(6px, 1vw, 11px);
+      border: 1px solid #8e887b;
+      background: var(--case-enamel, none) center / 150px, #999588;
+      color: #e5dac2;
+      box-shadow: inset 1px 2px #ded9cc, inset -2px -3px #393733, 0 15px 40px #000b;
+      font: 500 clamp(10px, min(2.75vw, 2dvh), 15px)/1.32 var(--readout-type, monospace);
+    }
+    .cold-start::backdrop { background: #131210; }
+    .cold-start form {
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto;
+      grid-template-rows: auto auto minmax(0,1fr) auto;
+      height: 100%;
+      gap: .8em 0;
+      padding: 7px;
+      background: repeating-linear-gradient(#191917 0 3px, #151512 3px 4px);
+      box-shadow: inset 0 0 0 5px #292724, inset 0 0 26px #000, 0 1px #d1cabc;
+      overflow: hidden;
+    }
+    .cold-start :is(samp,code,pre) { font: inherit; grid-column: 1/-1; }
+    .cold-start samp {
+      display: flex;
+      align-items: center;
+      gap: .75em;
+      color: #252421;
+      background: #d3cfc1;
+      padding: .4em .8em;
+      font-size: .85em;
+      letter-spacing: .075em;
+      text-transform: uppercase;
+    }
+    .cold-start code, .cold-start output { color: #ffc477; padding-inline: .8em; }
+    .cold-start pre {
+      display: flex;
+      flex-direction: column;
+      justify-content: unsafe end;
+      overflow: hidden;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 0;
+      padding-inline: .8em;
+      mask-image: linear-gradient(transparent, black 1.2em);
+    }
+    .cold-start pre span { flex: none; }
+    .cold-start pre span:first-child { margin-top: 1.2em; }
+    .cold-start pre span:last-child { margin-bottom: auto; }
+    .cold-start .boot-phase { color: #fff3d6; font-weight: 700; }
+    .cold-start code::after { content: ""; display: inline-block; width: .58em; height: 1em; vertical-align: -.12em; background: currentColor; }
+    .cold-start output { align-self: center; font: inherit; }
+    .cold-start .boot-key { min-height: 40px; padding-inline: 15px; font: inherit; font-size: .85em; cursor: pointer; }
+    .cold-start button:focus-visible { outline: 2px solid #ffe4a8; outline-offset: 1px; }
+    @media (max-width: 520px) {
+      .cold-start { width: calc(100vw - 14px); height: min(570px, 94dvh); }
+      .cold-start samp { letter-spacing: .02em; }
+      .cold-start pre { padding-inline: .36em; }
+    }
+  </style>
 </head>
 <body class="machine-site">
   <a class="panel-command skip-link" href="#main-content">Skip to portfolio</a>
@@ -201,10 +261,16 @@
       <button class="boot-key">Skip startup</button>
     </form>
   </dialog>
-  <script>
+  <script id="boot-start">
     // Open before the cabinet is parsed, independent of the application bundle.
     document.querySelector(".cold-start").showModal?.();
   </script>
+  <link rel="stylesheet" href="./output.css">
+  <link rel="stylesheet" href="./operator-controls.css">
+  <link rel="stylesheet" href="./cabinet-themes.css">
+  <link rel="stylesheet" href="./cabinet-finish.css">
+  <link rel="stylesheet" href="./archive-instruments.css">
+  <link rel="stylesheet" href="./keycaps.css">
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
     <defs>
       <!-- Map luminance to midnight blue, copper and warm phosphor. -->
@@ -319,9 +385,9 @@
               <div class="identity-terminal__instrument">
                 <div class="identity-terminal__display-bay">
                   <div class="identity-terminal__screen" id="operator-screen" data-portrait-screen>
-                    <img src="./img/hor.png" alt="Portrait of Nathan Hor" width="720" height="720" fetchpriority="high">
+                    <img src="./img/web/hor.webp" alt="Portrait of Nathan Hor" width="720" height="720" fetchpriority="high">
                     <button class="portrait-reel" type="button" aria-label="Next portrait of Nathan Hor" hidden><canvas width="620" height="620"></canvas></button>
-                    <canvas id="radar-canvas" data-portrait-source="./img/hor.png" aria-label="Optional Snake diagnostic game. Use arrow keys or W A S D to steer." hidden></canvas>
+                    <canvas id="radar-canvas" aria-label="Optional Snake diagnostic game. Use arrow keys or W A S D to steer." hidden></canvas>
                     <div class="identity-terminal__scan" aria-hidden="true"></div>
                     <div class="identity-terminal__static" aria-hidden="true"></div>
                     <p class="identity-terminal__screen-label"><span>Portrait</span></p>
@@ -372,14 +438,14 @@
           <div class="project-bay">
             <div class="project-selector">
               <div class="project-index" role="group" aria-label="Project globe">
-                <button class="project-index__item" type="button" data-project="synapze" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/synapze.webp" alt="" loading="lazy"><b>Synapze</b></button>
-                <button class="project-index__item" type="button" data-project="jaga" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/jaga.webp" alt="" loading="lazy"><b>Jaga</b></button>
-                <button class="project-index__item" type="button" data-project="afa" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/afa.webp" alt="" loading="lazy"><b>AFA Tunnel</b></button>
-                <button class="project-index__item" type="button" data-project="tomato-riot" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/tomato-riot.webp" alt="" loading="lazy"><b>Tomato Riot</b></button>
-                <button class="project-index__item" type="button" data-project="game-frontend-skills" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/game-frontend-skills.webp" alt="" loading="lazy"><b>Game Frontend Skills</b></button>
-                <button class="project-index__item" type="button" data-project="persephone" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/persephone.webp" alt="" loading="lazy"><b>Persephone</b></button>
-                <button class="project-index__item" type="button" data-project="spider-man" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/spider-man.webp" alt="" loading="lazy"><b>Spider Swing</b></button>
-                <button class="project-index__item" type="button" data-project="hardware-agent" aria-pressed="false"><img class="project-index__art" src="./img/web/roster/hardware-agent.webp" alt="" loading="lazy"><b>Hardware Agent</b></button>
+                <button class="project-index__item" type="button" data-project="synapze" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/synapze.webp" alt=""><b>Synapze</b></button>
+                <button class="project-index__item" type="button" data-project="jaga" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/jaga.webp" alt=""><b>Jaga</b></button>
+                <button class="project-index__item" type="button" data-project="afa" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/afa.webp" alt=""><b>AFA Tunnel</b></button>
+                <button class="project-index__item" type="button" data-project="tomato-riot" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/tomato-riot.webp" alt=""><b>Tomato Riot</b></button>
+                <button class="project-index__item" type="button" data-project="game-frontend-skills" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/game-frontend-skills.webp" alt=""><b>Game Frontend Skills</b></button>
+                <button class="project-index__item" type="button" data-project="persephone" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/persephone.webp" alt=""><b>Persephone</b></button>
+                <button class="project-index__item" type="button" data-project="spider-man" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/spider-man.webp" alt=""><b>Spider Swing</b></button>
+                <button class="project-index__item" type="button" data-project="hardware-agent" aria-pressed="false"><img class="project-index__art" data-src="./img/web/roster/hardware-agent.webp" alt=""><b>Hardware Agent</b></button>
               </div>
             </div>
             <article class="project-workspace" id="project-workspace" aria-labelledby="project-detail-title" inert>
@@ -451,7 +517,7 @@
                   <h4>Systems used</h4><p>Agentic AI / Healthcare operations / Workflow automation</p>
                   <a class="panel-command" href="https://www.linkedin.com/feed/update/urn:li:activity:7464598969957068800/" target="_blank" rel="noopener noreferrer">View LinkedIn post</a>
                 </div>
-                <figure class="field-dossier__media"><img src="./img/aws.jpeg" alt="Nathan at AWS Malaysia" loading="lazy" decoding="async"><figcaption>AWS Malaysia presentation</figcaption></figure>
+                <figure class="field-dossier__media"><img data-src="./img/aws.jpeg" alt="Nathan at AWS Malaysia" loading="lazy" decoding="async"><figcaption>AWS Malaysia presentation</figcaption></figure>
               </div>
             </article>
             <article id="field-detail-freedom" class="field-dossier" data-field-detail="freedom" hidden>
@@ -466,7 +532,7 @@
                   <h4>Systems used</h4><p>WebAR / Physical-digital interaction / Spatial storytelling</p>
                   <a class="panel-command" href="https://www.linkedin.com/feed/update/urn:li:activity:7462019153814720512/" target="_blank" rel="noopener noreferrer">View LinkedIn post</a>
                 </div>
-                <figure class="field-dossier__media"><video src="./img/web/video/AR.mp4" muted loop controls playsinline preload="metadata" poster="./img/Presence postcard.jpg" aria-label="Freedom 250 WebAR postcard demonstration"></video><figcaption>WebAR field demonstration</figcaption></figure>
+                <figure class="field-dossier__media"><video src="./img/web/video/AR.mp4" muted loop controls playsinline preload="none" data-poster="./img/Presence postcard.jpg" aria-label="Freedom 250 WebAR postcard demonstration"></video><figcaption>WebAR field demonstration</figcaption></figure>
               </div>
             </article>
             <article id="field-detail-dollar" class="field-dossier" data-field-detail="dollar" hidden>
@@ -481,7 +547,7 @@
                   <h4>Systems used</h4><p>Rapid validation / Product framing / Same-day market test</p>
                   <a class="panel-command" href="https://www.linkedin.com/feed/update/urn:li:activity:7451796790137344000/" target="_blank" rel="noopener noreferrer">View LinkedIn post</a>
                 </div>
-                <figure class="field-dossier__media"><img src="./img/carousel.jpeg" alt="Nathan at Carousell's AI.SEA sprint" loading="lazy" decoding="async"><figcaption>AI.SEA sprint</figcaption></figure>
+                <figure class="field-dossier__media"><img data-src="./img/carousel.jpeg" alt="Nathan at Carousell's AI.SEA sprint" loading="lazy" decoding="async"><figcaption>AI.SEA sprint</figcaption></figure>
               </div>
             </article>
           </div>
@@ -501,17 +567,17 @@
           </div>
           <figure class="photo-console__viewer">
             <div class="photo-console__frame" tabindex="0" role="group" aria-label="Photography preview. Use left and right arrow keys to change photographs.">
-              <img data-photo-preview src="./img/web/Sports/sports1.jpg" alt="Athlete competing on an indoor court" width="1067" height="1600">
+              <img data-photo-preview data-src="./img/web/Sports/sports1.jpg" alt="Athlete competing on an indoor court" width="1067" height="1600">
               <div class="photo-console__shutter" aria-hidden="true"><i></i><i></i></div>
             </div>
             <figcaption><span data-photo-caption>Athlete competing on an indoor court</span><b data-photo-counter>1 of 5</b></figcaption>
           </figure>
           <div class="photo-console__contact" data-photo-contact aria-label="Choose a photograph">
-            <button type="button" class="is-selected" data-photo-index="0" aria-label="View sports photograph 1"><img src="./img/web/Sports/sports1.jpg" alt="" loading="lazy"></button>
-            <button type="button" data-photo-index="1" aria-label="View sports photograph 2"><img src="./img/web/Sports/sports2.jpg" alt="" loading="lazy"></button>
-            <button type="button" data-photo-index="2" aria-label="View sports photograph 3"><img src="./img/web/Sports/sports3.jpg" alt="" loading="lazy"></button>
-            <button type="button" data-photo-index="3" aria-label="View sports photograph 4"><img src="./img/web/Sports/sports4.jpg" alt="" loading="lazy"></button>
-            <button type="button" data-photo-index="4" aria-label="View sports photograph 5"><img src="./img/web/Sports/sports5.jpg" alt="" loading="lazy"></button>
+            <button type="button" class="is-selected" data-photo-index="0" aria-label="View sports photograph 1"><img alt="" decoding="async"></button>
+            <button type="button" data-photo-index="1" aria-label="View sports photograph 2"><img alt="" decoding="async"></button>
+            <button type="button" data-photo-index="2" aria-label="View sports photograph 3"><img alt="" decoding="async"></button>
+            <button type="button" data-photo-index="3" aria-label="View sports photograph 4"><img alt="" decoding="async"></button>
+            <button type="button" data-photo-index="4" aria-label="View sports photograph 5"><img alt="" decoding="async"></button>
           </div>
         </div>
         <a class="panel-command photo-console__archive-link" href="https://www.instagram.com/nathanhor22/" target="_blank" rel="noopener noreferrer">More on Instagram</a>
@@ -611,7 +677,7 @@
       document.querySelectorAll('[data-field-detail]').forEach(note => check('record/' + note.dataset.fieldDetail, note.id));
       document.querySelectorAll('[data-photo-category]').forEach(key => check('film/' + key.dataset.photoCategory, key.textContent));
       phase('Index local media');
-      const media = new Set(Array.from(document.querySelectorAll('img[src],video[src]'), node => node.getAttribute('src')));
+      const media = new Set(Array.from(document.querySelectorAll('img[src],img[data-src],video[src]'), node => node.dataset.src || node.getAttribute('src')));
       for (const path of media) {
         if (path.startsWith('./img/')) check(path.split('/').pop().slice(0, 25), true, 'INDEX');
       }
@@ -655,7 +721,7 @@
         }
         if (cursor === entries.length) {
           state.textContent = '> TERMINAL SUCCESSFULLY BOOTED UP.';
-          timer = setTimeout(skip, reduced.matches ? 650 : 480);
+          timer = setTimeout(skip, reduced.matches ? 500 : 340);
         } else {
           state.textContent = 'INITIALIZING  ' + Math.floor(100 * cursor / entries.length) + '%';
           raf = requestAnimationFrame(tick);

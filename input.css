@@ -729,6 +729,10 @@ textarea {
   transition: none;
 }
 
+.rack-section:not(.is-active) {
+  content-visibility: hidden;
+}
+
 .rack-section.is-active {
   z-index: 2;
   visibility: visible;
@@ -3020,19 +3024,19 @@ body {
   transition: background-color 150ms ease;
 }
 
-.field-record[data-field-record="aws"] {
+.is-prepared .field-record[data-field-record="aws"] {
   --evidence-photo: url("./img/aws.jpeg");
   --evidence-position: 73% 55%;
   --evidence-angle: -2deg;
 }
 
-.field-record[data-field-record="freedom"] {
+.is-prepared .field-record[data-field-record="freedom"] {
   --evidence-photo: url("./img/Presence postcard.jpg");
   --evidence-position: 79% 50%;
   --evidence-angle: 1deg;
 }
 
-.field-record[data-field-record="dollar"] {
+.is-prepared .field-record[data-field-record="dollar"] {
   --evidence-photo: url("./img/carousel.jpeg");
   --evidence-position: 76% 50%;
   --evidence-angle: -1deg;

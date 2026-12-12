@@ -1,5 +1,4 @@
 import { initConsole } from './js/console.js';
-import { initDiagnosticSnake } from './js/diagnostic-snake.js';
 import { initRackServices } from './js/rack-services.js';
 import { initProjectGlobe } from './js/project-globe.js';
 import { initRepositoryReader } from './js/repository-reader.js';
@@ -548,6 +547,8 @@ function initFieldArchive() {
     }
 
     openKey = record.dataset.fieldRecord;
+    const clip = qs('video[data-poster]', detail);
+    if (clip && !clip.poster) clip.poster = clip.dataset.poster;
     detail.hidden = false;
     stage.inert = false;
     stage.setAttribute('aria-hidden', 'false');
@@ -706,7 +707,6 @@ function initPhotography() {
   let busy = false;
   let touchStart = null;
   let queuedRequest = null;
-  let categoryVersion = 0;
 
   const syncCategoryButtons = () => {
     categoryButtons.forEach(button => {
@@ -726,22 +726,11 @@ function initPhotography() {
       button.classList.toggle('is-selected', itemIndex === index);
       button.setAttribute('aria-pressed', String(itemIndex === index));
       button.setAttribute('aria-label', 'View ' + record.label.toLowerCase() + ' ' + (itemIndex + 1));
-      image.src = record.files[itemIndex];
+      const thumb = './img/web/thumbs/' + record.files[itemIndex].split('/').pop().replace('.jpg', '.webp');
+      if (image.getAttribute('src') !== thumb) image.src = thumb;
       image.alt = '';
       image.loading = 'lazy';
       button.onclick = () => render(Number(button.dataset.photoIndex), category);
-    });
-  };
-
-  const preloadCategory = (record, version) => {
-    record.files.forEach(source => {
-      const image = new Image();
-      image.decoding = 'async';
-      image.src = source;
-      if (image.decode) image.decode().catch(() => {});
-      image.addEventListener('load', () => {
-        if (version !== categoryVersion) image.src = '';
-      }, { once: true });
     });
   };
 
@@ -773,8 +762,9 @@ function initPhotography() {
       category = nextCategory;
       index = 0;
       syncCategoryButtons();
-      categoryVersion += 1;
-      preloadCategory(photoArchive[category], categoryVersion);
+      // Fetch only the selected print while the shutter closes.
+      const print = new Image();
+      print.src = photoArchive[category].files[nextIndex];
       contact.setAttribute('aria-busy', 'true');
       contact.classList.remove('is-swapping-in');
       contact.classList.add('is-swapping-out');
@@ -933,13 +923,51 @@ function initVideoControls() {
   applyGain();
 }
 
+// Start loading the destination while the doors close. Direct links and
+// reduced-motion navigation also take this path, without a transition delay.
+function initSectionMedia() {
+  const pending = new Map([
+    ['projects', initProjects],
+    ['activity', initFieldArchive],
+    ['creative', initPhotography]
+  ]);
+  function prepare(id) {
+    const mount = pending.get(id);
+    if (!mount) return;
+    pending.delete(id);
+    const section = document.getElementById(id);
+    section.classList.add('is-prepared');
+    for (const image of qsa('img[data-src]', section)) {
+      image.decoding = 'async';
+      image.src = image.dataset.src;
+    }
+    mount();
+  }
+  for (const event of ['machine:navigationstart', 'machine:sectionchange']) {
+    document.addEventListener(event, e => prepare(e.detail.id));
+  }
+  prepare(qs('.rack-section.is-active')?.id);
+}
+
 function initDiagnosticPlaceholder() {
   const start = qs('[data-diagnostic-start]');
   const status = qs('[data-sr-status]');
   if (!start) return;
-  start.addEventListener('click', () => {
-    if (status) status.textContent = 'Diagnostic system loading';
-    document.dispatchEvent(new CustomEvent('machine:diagnosticrequest'));
+  let loaded;
+  start.addEventListener('click', async () => {
+    if (!loaded) {
+      if (status) status.textContent = 'Diagnostic system loading';
+      loaded = import('./js/diagnostic-snake.js').then(({ initDiagnosticSnake }) => {
+        initDiagnosticSnake({ reducedMotion: reducedMotion.matches });
+      });
+    }
+    try {
+      await loaded;
+      if (qs('#hero.is-active')) document.dispatchEvent(new Event('machine:diagnosticrequest'));
+    } catch {
+      loaded = null;
+      if (status) status.textContent = 'Could not load Snake. Press Play Snake to retry.';
+    }
   });
 }
 
@@ -974,13 +1002,10 @@ function init() {
   initRoleReadout();
   initSectionController();
   initRackServices(safeStorage);
-  initProjects();
-  initFieldArchive();
-  initPhotography();
+  initSectionMedia();
   initContactTerminal();
   initVideoControls();
   initDiagnosticPlaceholder();
-  initDiagnosticSnake({ reducedMotion: reducedMotion.matches });
   initProgressiveEnhancements();
 }
 

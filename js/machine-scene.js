@@ -170,16 +170,35 @@ export function initMachineScene() {
   const shell = document.querySelector('.machine-shell');
   if (!canvas || !shell) return () => {};
 
-  let context;
-  try {
-    context = canvas.getContext('2d', { alpha: true });
-  } catch {
-    canvas.hidden = true;
-    return () => {};
-  }
-  if (!context) {
-    canvas.hidden = true;
-    return () => {};
+  // Only the two gutters move. Keep the cabinet-sized area out of the
+  // backing buffers, especially at high pixel densities.
+  const right = canvas.cloneNode(false);
+  right.removeAttribute('data-machine-environment');
+  const rails = [canvas, right].map((surface, index) => ({
+    surface, side: index ? 1 : -1, context: surface.getContext('2d')
+  }));
+  if (rails.some(rail => !rail.context)) return () => {};
+  canvas.after(right);
+  let layout;
+  function measureRails() {
+    const bounds = shell.getBoundingClientRect();
+    const height = window.innerHeight;
+    const top = Math.max(0, Math.round(bounds.top) - 5);
+    const bottom = Math.min(height, Math.round(bounds.bottom) + 5);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    for (const rail of rails) {
+      const { surface, side, context } = rail;
+      const edge = Math.round(side < 0 ? bounds.left : bounds.right);
+      const gutter = side < 0 ? edge : window.innerWidth - edge;
+      rail.width = Math.max(0, Math.min(112, gutter));
+      surface.hidden = gutter < 34;
+      surface.width = Math.ceil(rail.width * ratio);
+      surface.height = Math.ceil(height * ratio);
+      surface.style.width = rail.width + 'px';
+      surface.style.left = (side < 0 ? edge - rail.width : edge) + 'px';
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    layout = { height, top, bottom };
   }
 
   let pendingDraw = 0;
@@ -209,35 +228,20 @@ export function initMachineScene() {
     return { carriage, stroke, locked: latch > .82, active: driving || switching };
   }
 
-  const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
   const draw = (now = performance.now()) => {
     pendingDraw = 0;
     if (disposed || document.hidden) return;
 
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const visible = width > 900;
-    canvas.hidden = !visible;
-    if (!visible) return;
-
+    if (!layout) measureRails();
+    if (rails.every(rail => rail.surface.hidden)) return;
     if (!reduced.matches && now - previous < 30) return scheduleDraw();
     const motor = sample(now);
-    const ratio = pixelRatio();
-    const backingWidth = Math.round(width * ratio);
-    const backingHeight = Math.round(height * ratio);
-    if (canvas.width !== backingWidth || canvas.height !== backingHeight) {
-      canvas.width = backingWidth;
-      canvas.height = backingHeight;
+    const { height, top, bottom } = layout;
+    for (const {context, width, side} of rails) {
+      context.clearRect(0, 0, width, height);
+      upright(context, side < 0 ? width : 0, side, width, top, bottom, fastener, motor);
     }
-    context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.clearRect(0, 0, width, height);
-
-    const bounds = shell.getBoundingClientRect();
-    const top = Math.max(0, Math.round(bounds.top) - 5);
-    const bottom = Math.min(height, Math.round(bounds.bottom) + 5);
-    upright(context, bounds.left, -1, bounds.left, top, bottom, fastener, motor);
-    upright(context, bounds.right, 1, width - bounds.right, top, bottom, fastener, motor);
   };
 
   const scheduleDraw = () => {
@@ -249,7 +253,8 @@ export function initMachineScene() {
   document.addEventListener('visibilitychange', scheduleDraw);
   document.addEventListener('machine:sectionchange', scheduleDraw);
   reduced.addEventListener('change', scheduleDraw);
-  window.addEventListener('resize', scheduleDraw);
+  const resize = () => { layout = null; scheduleDraw(); };
+  window.addEventListener('resize', resize);
   fastener.addEventListener('load', scheduleDraw, { once: true });
   fastener.src = new URL('../img/material/oxidized-screw.webp', import.meta.url).href;
   draw();
@@ -262,7 +267,8 @@ export function initMachineScene() {
     document.removeEventListener('machine:sectionchange', scheduleDraw);
     fastener.removeEventListener('load', scheduleDraw);
     window.cancelAnimationFrame(pendingDraw);
-    window.removeEventListener('resize', scheduleDraw);
-    context.clearRect(0, 0, canvas.width, canvas.height);
+    window.removeEventListener('resize', resize);
+    right.remove();
+    canvas.width = 0;
   };
 }

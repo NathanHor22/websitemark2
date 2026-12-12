@@ -222,10 +222,14 @@ export function initProjectGlobe(stage, onSelect) {
     paint();
   }
 
+  let textureFrame;
   for (const cell of cells) {
     if (!cell.texture) cell.image.addEventListener('load', () => {
       cell.texture = squareTexture(cell.image);
-      paint();
+      if (!textureFrame) textureFrame = requestAnimationFrame(() => {
+        textureFrame = 0;
+        paint();
+      });
     }, { once: true });
   }
   paint();

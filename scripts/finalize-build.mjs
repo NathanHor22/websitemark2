@@ -6,6 +6,18 @@ const dist = join(root, 'dist');
 const client = join(dist, 'client');
 const server = join(dist, 'server');
 
+// Vite hoists the cabinet stylesheet into the head. Keep the self-contained
+// terminal ahead of that render blocker, just as in the unbundled entry.
+const page = join(client, 'index.html');
+const html = await readFile(page, 'utf8');
+const styles = html.match(/<link\b[^>]*\brel="stylesheet"[^>]*>/g) ?? [];
+const marker = '<script id="boot-start">';
+if (styles.length && html.includes(marker)) {
+  const body = styles.reduce((source, tag) => source.replace(tag, ''), html);
+  const afterBoot = body.indexOf('</script>', body.indexOf(marker)) + '</script>'.length;
+  await writeFile(page, body.slice(0, afterBoot) + '\n  ' + styles.join('\n  ') + body.slice(afterBoot));
+}
+
 await mkdir(join(client, 'img'), { recursive: true });
 
 for (const file of ['robots.txt', 'sitemap.xml', 'CNAME']) {

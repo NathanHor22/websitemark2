@@ -268,69 +268,6 @@
   }
 }
 
-/* Power-on console. The opaque backdrop is in place before the rack is parsed. */
-.cold-start {
-  width: min(900px, calc(100vw - 32px));
-  height: min(620px, calc(100dvh - 32px));
-  max-width: none;
-  max-height: none;
-  margin: auto;
-  padding: clamp(6px, 1vw, 11px);
-  border: 1px solid #8e887b;
-  background: var(--case-enamel) center / 150px, #999588;
-  color: #e5dac2;
-  box-shadow: inset 1px 2px #ded9cc, inset -2px -3px #393733, 0 15px 40px #000b;
-  font: 500 clamp(10px, min(2.75vw, 2dvh), 15px)/1.32 var(--readout-type);
-}
-.cold-start::backdrop { background: #131210; }
-.cold-start form {
-  display: grid;
-  grid-template-columns: minmax(0,1fr) auto;
-  grid-template-rows: auto auto minmax(0,1fr) auto;
-  height: 100%;
-  gap: .8em 0;
-  padding: 7px;
-  background: repeating-linear-gradient(#191917 0 3px, #151512 3px 4px);
-  box-shadow: inset 0 0 0 5px #292724, inset 0 0 26px #000, 0 1px #d1cabc;
-  overflow: hidden;
-}
-.cold-start :is(samp,code,pre) { font: inherit; grid-column: 1/-1; }
-.cold-start samp {
-  display: flex;
-  align-items: center;
-  gap: .75em;
-  color: #252421;
-  background: #d3cfc1;
-  padding: .4em .8em;
-  font-size: .85em;
-  letter-spacing: .075em;
-  text-transform: uppercase;
-}
-.cold-start code, .cold-start output { color: #ffc477; padding-inline: .8em; }
-.cold-start pre {
-  display: flex;
-  flex-direction: column;
-  justify-content: unsafe end;
-  overflow: hidden;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  margin: 0;
-  padding-inline: .8em;
-  mask-image: linear-gradient(transparent, black 1.2em);
-}
-.cold-start pre span { flex: none; }
-.cold-start pre span:first-child { margin-top: 1.2em; }
-.cold-start pre span:last-child { margin-bottom: auto; }
-.cold-start .boot-phase { color: #fff3d6; font-weight: 700; }
-.cold-start code::after { content: ""; display: inline-block; width: .58em; height: 1em; vertical-align: -.12em; background: currentColor; }
-.cold-start output { align-self: center; font: inherit; }
-.cold-start .boot-key { font: inherit; font-size: .85em; cursor: pointer; }
-.cold-start button:focus-visible { outline: 2px solid #ffe4a8; outline-offset: 1px; }
-@media (max-width: 520px) {
-  .cold-start { width: calc(100vw - 14px); height: min(570px, 94dvh); }
-  .cold-start samp { letter-spacing: .02em; }
-  .cold-start pre { padding-inline: .36em; }
-}
 .portrait-reel.is-paused::after {
   content: "";
   position: absolute;

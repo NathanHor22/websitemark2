@@ -25,10 +25,6 @@ export function initDiagnosticSnake(options = {}) {
 
   const context = canvas.getContext('2d', { alpha: false });
   const reducedMotion = Boolean(options.reducedMotion);
-  const portraitSource = canvas.dataset.portraitSource || portrait.currentSrc || portrait.src;
-  const portraitImage = new Image();
-  portraitImage.decoding = 'async';
-  portraitImage.src = portraitSource;
 
   let portraitPixels = [];
   let state = 'idle';
@@ -53,7 +49,7 @@ export function initDiagnosticSnake(options = {}) {
     const sourceContext = source.getContext('2d', { willReadFrequently: true });
 
     try {
-      const frame = terminal.querySelector('.portrait-reel:not([hidden]) canvas') || portraitImage;
+      const frame = terminal.querySelector('.portrait-reel:not([hidden]) canvas') || portrait;
       const width = GRID * (frame.naturalWidth || frame.width) / (frame.naturalHeight || frame.height);
       sourceContext.drawImage(frame, (GRID - width) / 2, 0, width, GRID);
       const data = sourceContext.getImageData(0, 0, GRID, GRID).data;
@@ -80,8 +76,6 @@ export function initDiagnosticSnake(options = {}) {
     }
   };
 
-  if (portraitImage.complete) loadPortraitPixels();
-  else portraitImage.addEventListener('load', loadPortraitPixels, { once: true });
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
