@@ -23,6 +23,22 @@
   pointer-events: none;
 }
 
+/* The projected limb is 216 units from the centre of a 480-unit stage. */
+@media (forced-colors: none) {
+  .project-globe::before {
+    content: "";
+    position: absolute;
+    inset: 5%;
+    pointer-events: none;
+    border-radius: 50%;
+    box-shadow: inset -2cqi -3cqi 6cqi #5c3f181f, inset 1cqi 2cqi 4cqi #fff7d96b;
+  }
+
+  [data-cabinet-theme="dark"] .project-globe::before {
+    box-shadow: inset 0 0 3cqi #ffd18d24, inset 1.5cqi 2cqi 9cqi #ffc46c12, 0 0 3cqi #ffc46c0d;
+  }
+}
+
 .project-globe__artwork {
   position: absolute;
   inset: 0;
@@ -104,6 +120,20 @@
   text-shadow: none;
 }
 
+.project-globe .project-index__item.is-lifted b {
+  left: var(--tile-x);
+  bottom: calc(100% - var(--tile-y) - var(--face-size) * .53);
+  translate: calc(-50% + var(--lift-x)) var(--lift-y);
+  max-width: var(--face-size);
+  padding: 3px 4px;
+  text-wrap: balance;
+  box-shadow: 0 1px 2px #17140f99;
+}
+
+.project-globe .project-index__item.is-lifted.is-selected .project-index__art {
+  outline: 2px solid #ffbc56;
+}
+
 .project-globe .project-index__item:focus-visible .project-index__art {
   outline: 2px solid #fff4cc;
   outline-offset: 1px;
@@ -114,7 +144,8 @@
 }
 
 @container (max-width: 228px) {
-  .project-globe .project-index__item:not(.is-lifted) b {
+  .project-globe .project-index__item:not(.is-lifted) b,
+  .project-globe .project-index__item.is-selected.is-lifted b {
     width: 1px;
     height: 1px;
     padding: 0;

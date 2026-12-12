@@ -186,87 +186,77 @@
   <link rel="stylesheet" href="./operator-controls.css">
   <link rel="stylesheet" href="./cabinet-themes.css">
   <link rel="stylesheet" href="./cabinet-finish.css">
+  <link rel="stylesheet" href="./archive-instruments.css">
+  <link rel="stylesheet" href="./keycaps.css">
 </head>
-<body class="machine-site is-booting">
-  <a class="panel-command skip-link" href="#main-content" data-skip-boot>Skip to portfolio</a>
+<body class="machine-site">
+  <a class="panel-command skip-link" href="#main-content">Skip to portfolio</a>
 
-  <div class="boot-sequence" data-boot-sequence role="dialog" aria-modal="true" aria-labelledby="boot-title">
-    <div class="boot-sequence__noise" aria-hidden="true"></div>
-    <div class="boot-sequence__console">
-      <h1 id="boot-title" class="sr-only">Portfolio terminal starting</h1>
-      <section class="boot-terminal" data-boot-terminal aria-hidden="true">
-        <header class="boot-terminal__header">
-          <span class="boot-terminal__identity">
-            <svg class="maker-mark maker-mark--boot" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.1 25.5C5.9 23.8 11.6 4.9 12.5 4.5C13 4.2 13.3 5.1 13.5 7.3C14.4 16.9 13.8 27.3 16.1 28.5C17.8 29.4 21.6 7.4 24.4 3.5C25.1 2.4 25.5 2.6 26.1 2.9"/></svg>
-            <span>NATHAN HOR / PERSONAL WORKSTATION</span>
-          </span>
-        </header>
-        <p class="boot-terminal__command"><span>C:\NH_SYS&gt;&nbsp;</span><b data-boot-command></b><i aria-hidden="true">_</i></p>
-        <pre class="boot-terminal__output" data-boot-output></pre>
-        <p class="boot-terminal__result" data-boot-result>&gt; TERMINAL SUCCESSFULLY BOOTED UP.</p>
-      </section>
-      <p class="sr-only" data-boot-status aria-live="polite">Starting terminal</p>
-    </div>
-  </div>
-
+  <dialog class="cold-start" aria-label="System startup">
+    <form method="dialog">
+      <samp><img src="./img/maker-mark.svg" width="18" height="18" alt="">Nathan Hor / Personal Workstation</samp>
+      <code>C:\NH_SYS&gt; </code>
+      <pre aria-hidden="true"><span class="boot-phase">ROM bootstrap loaded</span></pre>
+      <output aria-live="off">INITIALIZING</output>
+      <button class="boot-key">Skip startup</button>
+    </form>
+  </dialog>
+  <script>
+    // Open before the cabinet is parsed, independent of the application bundle.
+    document.querySelector(".cold-start").showModal?.();
+  </script>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- Map luminance to midnight blue, copper and warm phosphor. -->
+      <filter id="crt-colour" color-interpolation-filters="sRGB">
+        <feColorMatrix type="saturate" values="0"/>
+        <feComponentTransfer>
+          <feFuncR type="table" tableValues=".035 .10 .23 .51 .76 .92 1 1 1"/>
+          <feFuncG type="table" tableValues=".05 .14 .25 .30 .39 .53 .69 .85 .97"/>
+          <feFuncB type="table" tableValues=".12 .28 .43 .39 .28 .29 .42 .63 .87"/>
+        </feComponentTransfer>
+      </filter>
+    </defs>
+  </svg>
   <canvas class="machine-environment" data-machine-environment aria-hidden="true"></canvas>
   <div class="machine-grain" aria-hidden="true"></div>
 
   <aside class="control-bank" aria-label="Portfolio section controls">
-    <div class="control-bank__cap" aria-hidden="true">
-      <span>SECTION</span>
-      <i></i>
-    </div>
     <nav class="control-bank__keys">
       <a class="control-key is-active" href="#hero" data-section-target="hero" aria-controls="hero" aria-label="Home and about" aria-current="location">
         <span class="control-key__face" aria-hidden="true">
-          <span class="control-key__lamp" aria-hidden="true"></span>
-          <span class="control-icon control-icon--bird control-icon--home" aria-hidden="true">
-            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6.1 25.5C5.9 23.8 11.6 4.9 12.5 4.5C13 4.2 13.3 5.1 13.5 7.3C14.4 16.9 13.8 27.3 16.1 28.5C17.8 29.4 21.6 7.4 24.4 3.5C25.1 2.4 25.5 2.6 26.1 2.9"/></svg>
+          <span class="control-icon control-icon--home" aria-hidden="true">
+            <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 15 16 4l13 11M6 13v14h7v-9h6v9h7V13"/></svg>
           </span>
-          <span class="control-key__label" aria-hidden="true">Home</span>
         </span>
-        <span class="control-key__tooltip">Home</span>
       </a>
       <a class="control-key" href="#projects" data-section-target="projects" aria-controls="projects" aria-label="Projects">
         <span class="control-key__face" aria-hidden="true">
-          <span class="control-key__lamp" aria-hidden="true"></span>
           <span class="control-icon control-icon--projects" aria-hidden="true">
             <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M7 5H25V25H21V28H11V25H7Z"/><path d="M11 9H21V16H11ZM13 22V25M16 22V25M19 22V25"/></svg>
           </span>
-          <span class="control-key__label" aria-hidden="true">Work</span>
         </span>
-        <span class="control-key__tooltip">Projects</span>
       </a>
       <a class="control-key" href="#activity" data-section-target="activity" aria-controls="activity" aria-label="Field Notes">
         <span class="control-key__face" aria-hidden="true">
-          <span class="control-key__lamp" aria-hidden="true"></span>
           <span class="control-icon control-icon--log" aria-hidden="true">
             <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 5H25V27H8ZM12 5V27M5 9H10M5 16H10M5 23H10M16 11H21M16 15H20"/></svg>
           </span>
-          <span class="control-key__label" aria-hidden="true">Notes</span>
         </span>
-        <span class="control-key__tooltip">Field Notes</span>
       </a>
       <a class="control-key" href="#creative" data-section-target="creative" aria-controls="creative" aria-label="Photography">
         <span class="control-key__face" aria-hidden="true">
-          <span class="control-key__lamp" aria-hidden="true"></span>
           <span class="control-icon control-icon--camera" aria-hidden="true">
             <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M4.5 10H9L11 6H21L23 10H27.5V26H4.5Z"/><circle cx="16" cy="18" r="5.5"/><path d="M23.5 13H24.5"/></svg>
           </span>
-          <span class="control-key__label" aria-hidden="true">Photo</span>
         </span>
-        <span class="control-key__tooltip">Photography</span>
       </a>
       <a class="control-key" href="#contact" data-section-target="contact" aria-controls="contact" aria-label="Contact">
         <span class="control-key__face" aria-hidden="true">
-          <span class="control-key__lamp" aria-hidden="true"></span>
           <span class="control-icon control-icon--contact" aria-hidden="true">
             <svg class="control-icon__drawing" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M8 7.5H27V24.5H8ZM8 7.5L17.5 16L27 7.5M3 12H8M3 20H8"/></svg>
           </span>
-          <span class="control-key__label" aria-hidden="true">Mail</span>
         </span>
-        <span class="control-key__tooltip">Contact</span>
       </a>
     </nav>
     <div class="control-bank__progress" aria-hidden="true">
@@ -276,10 +266,16 @@
   </aside>
 
   <div class="machine-shell">
+    <div class="rail-lamps" aria-hidden="true"><i></i><i></i></div>
     <div class="machine-shell__rail" aria-hidden="true"></div>
 
     <header class="machine-status" aria-label="Terminal status">
       <div class="terminal-strip">
+        <div class="crosshead" aria-hidden="true">
+          <div class="ram"><i></i></div>
+          <div class="relay-bank"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="ram"><i></i></div>
+        </div>
         <div class="terminal-strip__readouts">
           <span data-current-section>Home</span>
           <time data-clock>00:00:00</time>
@@ -298,34 +294,37 @@
           <div class="hero-copy">
             <div class="hero-copy__identity">
               <h1 id="hero-title"><span>Nathan</span> Hor</h1>
-              <img src="./img/service-gripper.svg" class="hero-copy__schematic" width="180" height="125" alt="">
+              <button type="button" class="hero-copy__schematic" aria-label="Operate claw" aria-pressed="false"><canvas width="440" height="300" aria-hidden="true"></canvas></button>
             </div>
-            <p class="hero-copy__role" aria-label="Roles: Creative Technologist, AR Developer, Agentic AI Builder, Full-Stack Developer, Photographer">
+            <p class="hero-copy__role">
+              <span class="sr-only">Roles: Creative Technologist, AR Developer, Agentic AI Builder, Full-Stack Developer, Photographer</span>
               <span aria-hidden="true">&gt;</span><b data-role-readout aria-hidden="true">CREATIVE TECHNOLOGIST</b><i aria-hidden="true">_</i>
             </p>
-            <p class="hero-copy__intro">Agora Ambassador Malaysia building agentic AI systems, augmented-reality experiences and hardware devices. Cohort 1 of Malaysian.AI </p>
+            <p class="hero-copy__intro">I build AI agents, augmented reality experiences and hardware. I’m an Agora Ambassador in Malaysia and part of Malaysian.AI’s first cohort.</p>
             <div class="hero-copy__actions">
+              <a class="panel-command machine-button work-key" href="#projects">View projects</a>
               <a class="panel-command machine-button machine-button--social" href="https://github.com/NathanHor22" target="_blank" rel="noopener noreferrer">GitHub</a>
               <a class="panel-command machine-button machine-button--social" href="https://www.linkedin.com/in/nathan-hor-99a27a205/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
               <a class="panel-command machine-button machine-button--social" href="https://www.instagram.com/nathanhor22/" target="_blank" rel="noopener noreferrer">Instagram</a>
             </div>
           </div>
 
-          <div class="identity-terminal" aria-label="NH frequency and video counter">
+          <div class="identity-terminal" aria-label="Portrait monitor and Snake game">
             <div class="identity-terminal__side-grip" aria-hidden="true"></div>
             <div class="identity-terminal__bezel">
               <div class="identity-terminal__heading">
-                <span><b>Video terminal</b></span>
-                <small>Frequency counter</small>
+                <span><b>Video monitor</b></span>
+                <small aria-hidden="true" class="monitor-slots"></small>
               </div>
               <div class="identity-terminal__instrument">
                 <div class="identity-terminal__display-bay">
                   <div class="identity-terminal__screen" id="operator-screen" data-portrait-screen>
                     <img src="./img/hor.png" alt="Portrait of Nathan Hor" width="720" height="720" fetchpriority="high">
+                    <button class="portrait-reel" type="button" aria-label="Next portrait of Nathan Hor" hidden><canvas width="620" height="620"></canvas></button>
                     <canvas id="radar-canvas" data-portrait-source="./img/hor.png" aria-label="Optional Snake diagnostic game. Use arrow keys or W A S D to steer." hidden></canvas>
                     <div class="identity-terminal__scan" aria-hidden="true"></div>
                     <div class="identity-terminal__static" aria-hidden="true"></div>
-                    <p class="identity-terminal__screen-label"><span>Operator</span><b>Nathan Hor</b></p>
+                    <p class="identity-terminal__screen-label"><span>Portrait</span></p>
                   </div>
                   <div class="identity-terminal__readout" aria-hidden="true">
                     <span><small>Frequency</small><b data-diagnostic-frequency>02.010 MHz</b></span>
@@ -336,7 +335,7 @@
                 <div class="identity-terminal__service-bay">
                   <div class="identity-terminal__membrane" role="group" aria-label="Video controls">
                     <button type="button" data-video-raster aria-pressed="true" aria-controls="operator-screen">Raster</button>
-                    <button type="button" data-video-polarity aria-pressed="false" aria-controls="operator-screen">Invert</button>
+                    <button type="button" data-video-colour aria-pressed="false" aria-controls="operator-screen">Colour</button>
                   </div>
                   <label class="identity-terminal__dial">
                     <i aria-hidden="true"></i>
@@ -348,10 +347,10 @@
                   </div>
                   <div class="identity-terminal__controls">
                     <button type="button" class="panel-command service-key" data-diagnostic-start aria-controls="radar-canvas">
-                      Run diagnostic
+                      Play Snake
                     </button>
                     <button type="button" class="panel-command service-key service-key--exit" data-diagnostic-exit hidden>
-                      Exit diagnostic
+                      Exit game
                     </button>
                   </div>
                 </div>
@@ -529,7 +528,7 @@
               <dt>Location</dt><dd>Kuala Lumpur, MY</dd>
             </dl>
             <h2 id="contact-title">Let’s build something.</h2>
-            <p class="contact-terminal__prompt"><span>&gt;</span> MAILTO: <a href="mailto:nathanhor2001@gmail.com">nathanhor2001@gmail.com</a><i aria-hidden="true">_</i></p>
+            <p class="contact-terminal__prompt"><a href="mailto:nathanhor2001@gmail.com">nathanhor2001@gmail.com</a><i aria-hidden="true">_</i></p>
           </div>
           <div class="contact-console__actions">
             <button type="button" class="panel-command machine-button machine-button--primary" data-copy-email data-email="nathanhor2001@gmail.com"><span>Copy address</span></button>
@@ -538,8 +537,6 @@
         </div>
         <footer class="site-footer">
           <span>© 2026 Nathan Hor</span>
-          <p>Communications terminal</p>
-          <span>Carrier detected / ready</span>
         </footer>
       </section>
     </main>
@@ -561,11 +558,11 @@
         <span>Cabinet</span><b data-rack-temperature>34°C</b>
         <span class="rack-thermal__state" role="status" data-rack-thermal-state>Normal</span>
       </div>
-      <button class="rack-rocker" type="button" data-rack-fan-switch aria-label="Cabinet fans" aria-pressed="true">
-        <span class="rack-rocker__lever" aria-hidden="true"></span><span>Fans</span>
+      <button class="rack-rocker" type="button" data-hold aria-label="Hold to cycle mechanisms" title="Hold to cycle mechanisms" aria-pressed="false">
+        <span>Hold</span>
       </button>
       <button class="rack-rocker" type="button" data-rack-light-switch aria-controls="main-content" aria-pressed="true">
-        <span class="rack-rocker__lever" aria-hidden="true"></span><span>Lights</span>
+        <span>Lights</span>
       </button>
       <div class="rack-plenum__drive" aria-hidden="true"><i></i></div>
     </aside>
@@ -573,6 +570,100 @@
 
   <div class="sr-status" data-sr-status aria-live="polite"></div>
 
+  <script>
+    (function runTerminal() {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const boot = document.querySelector('.cold-start');
+      if (!boot.open) return;
+      const output = boot.querySelector('pre');
+      const command = boot.querySelector('code');
+      const state = boot.querySelector('output');
+      const prompt = command.textContent;
+      const input = 'terminal --init --profile portfolio';
+      const lines = [];
+      const phase = label => lines.push({ text: '> ' + label, phase: true });
+      const check = (name, ok, result = 'OK') => {
+        lines.push({ text: name.padEnd(26, '.') + ' [' + (ok ? result : 'SKIP') + ']' });
+      };
+      phase('POST / cabinet controller');
+      check('Display adapter', window.HTMLCanvasElement);
+      check('Vector terminal', document.querySelector('.hero-copy__schematic canvas'));
+      check('Raster buffer', document.querySelector('[data-portrait-screen]'));
+      check('Frame clock', window.requestAnimationFrame);
+      check('Character generator', document.fonts);
+      check('Motion controller', window.matchMedia, reduced.matches ? 'STATIC' : 'AUTO');
+      phase('Probe local bus');
+      const ports = {
+        'Line power': '[data-rack-light-switch]', 'Rotor': '[data-rack-rotor]',
+        'Drive relay': '[data-hold]', 'Thermometer': '[data-rack-temperature]',
+        'Rail actuator': '[data-machine-environment]', 'Door interlock': '.blast-door',
+        'Scan generator': '[data-video-raster]', 'Colour decoder': '[data-video-colour]',
+        'Amplifier': '[data-video-gain]', 'Diagnostic ROM': '#radar-canvas'
+      };
+      for (const [name, selector] of Object.entries(ports)) check(name, document.querySelector(selector));
+      phase('Map keyboard matrix');
+      document.querySelectorAll('[data-section-target]').forEach((key, index) => {
+        check('K' + index + '  ' + key.getAttribute('aria-label'), document.getElementById(key.dataset.sectionTarget));
+      });
+      phase('Index project volumes');
+      document.querySelectorAll('[data-project]').forEach(key => check(key.dataset.project, key.querySelector('img')));
+      phase('Read archive directory');
+      document.querySelectorAll('[data-field-detail]').forEach(note => check('record/' + note.dataset.fieldDetail, note.id));
+      document.querySelectorAll('[data-photo-category]').forEach(key => check('film/' + key.dataset.photoCategory, key.textContent));
+      phase('Index local media');
+      const media = new Set(Array.from(document.querySelectorAll('img[src],video[src]'), node => node.getAttribute('src')));
+      for (const path of media) {
+        if (path.startsWith('./img/')) check(path.split('/').pop().slice(0, 25), true, 'INDEX');
+      }
+      phase('Mount local filesystems');
+      document.querySelectorAll('.rack-section').forEach(section => check('/' + section.dataset.sectionLabel, section.id, 'READY'));
+      phase('Transfer control');
+      check('Operator portrait', document.querySelector('#operator-screen img'));
+      check('System clock', document.querySelector('[data-clock]'));
+      check('Mail interface', document.querySelector('a[href^="mailto:"]'));
+      const entries = lines.map(line => {
+        const row = document.createElement('span');
+        row.textContent = line.text;
+        if (line.phase) row.className = 'boot-phase';
+        return row;
+      });
+      let raf, timer, cursor = 0;
+      const skip = () => boot.close();
+      boot.addEventListener('click', skip);
+      boot.addEventListener('close', () => {
+        clearTimeout(timer);
+        cancelAnimationFrame(raf);
+        document.dispatchEvent(new Event('machine:ready'));
+      }, { once: true });
+      boot.addEventListener('keydown', e => {
+        if (e.key === 'Tab') return;
+        e.preventDefault();
+        skip();
+      });
+      let start;
+      function tick(now) {
+        start ??= now;
+        const elapsed = reduced.matches ? Infinity : now - start;
+        if (command.textContent.length < prompt.length + input.length) {
+          command.textContent = prompt + input.slice(0, Math.floor(elapsed / 8));
+        }
+        const count = Math.floor((elapsed - 300) / 13);
+        if (count > cursor) {
+          const end = Math.min(entries.length, count);
+          output.append(...entries.slice(cursor, end));
+          cursor = end;
+        }
+        if (cursor === entries.length) {
+          state.textContent = '> TERMINAL SUCCESSFULLY BOOTED UP.';
+          timer = setTimeout(skip, reduced.matches ? 650 : 480);
+        } else {
+          state.textContent = 'INITIALIZING  ' + Math.floor(100 * cursor / entries.length) + '%';
+          raf = requestAnimationFrame(tick);
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    })();
+  </script>
   <script type="module" src="./app.js"></script>
 </body>
 </html>

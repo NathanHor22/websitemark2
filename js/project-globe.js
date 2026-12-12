@@ -132,6 +132,28 @@ function drawCell(ctx, cell, raised) {
   ctx.restore();
 }
 
+// Cut four retaining clips from the exact shared rails. The dark keyline
+// keeps the selection visible over pale art at the small docked scale.
+function drawSelection(ctx, { border }) {
+  ctx.save();
+  ctx.beginPath();
+  const reach = edgeSamples / 4;
+  for (let corner = 0; corner < border.length; corner += edgeSamples) {
+    for (let i = -reach; i <= reach; i++) {
+      const [x, y] = border[(corner + i + border.length) % border.length];
+      if (i === -reach) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+  }
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#201a13';
+  ctx.stroke();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#ffbc56';
+  ctx.stroke();
+  ctx.restore();
+}
+
 function positionButton(cell) {
   const { left, right, top, bottom } = cell.bounds;
   const width = right - left, height = bottom - top;
@@ -147,8 +169,8 @@ function positionButton(cell) {
   style.setProperty('--caption-x', (((captionLeft + captionRight) / 2 - left) / width * 100).toFixed(2) + '%');
   style.setProperty('--caption-width', ((captionRight - captionLeft) / width * 100).toFixed(2) + '%');
   style.setProperty('--caption-bottom', ((bottom - cell.captionY) / height * 100).toFixed(2) + '%');
-  style.setProperty('--lift-x', (x * 19).toFixed(2) + '%');
-  style.setProperty('--lift-y', (y * 16 - 8).toFixed(2) + '%');
+  style.setProperty('--lift-x', (x * 4.18).toFixed(2) + 'cqi');
+  style.setProperty('--lift-y', (y * 3.52 - 1.76).toFixed(2) + 'cqi');
   cell.hit.style.clipPath = 'polygon(' + cell.border.map(p =>
     ((p[0] - left) / width * 100).toFixed(2) + '% ' + ((p[1] - top) / height * 100).toFixed(2) + '%'
   ).join(',') + ')';
@@ -186,6 +208,8 @@ export function initProjectGlobe(stage, onSelect) {
       drawCell(ctx, cell, cell === lifted);
       cell.button.classList.toggle('has-surface-art', Boolean(cell.texture));
     }
+    const selected = cells.find(cell => cell.button.classList.contains('is-selected'));
+    if (selected && selected !== lifted) drawSelection(ctx, selected);
   }
 
   const cellAt = target => cells.find(cell => cell.button.contains(target)) || null;
@@ -205,6 +229,7 @@ export function initProjectGlobe(stage, onSelect) {
     }, { once: true });
   }
   paint();
+  document.addEventListener('machine:projectchange', paint);
 
   stage.addEventListener('pointerover', event => {
     if (event.pointerType === 'touch' || (pointer && moved)) return;

@@ -50,7 +50,71 @@ function serviceLead(context, y, reach) {
   }
 }
 
-function upright(context, edgeX, side, gutter, top, bottom, fastener) {
+// The two tie rods run into the top and bottom mounting ears. Each gland
+// overlaps the chrome plunger so there is no daylight between components.
+function lamp(ctx, x, y, width, height, color, intensity) {
+  ctx.save();
+  ctx.fillStyle = '#100f0f';
+  ctx.fillRect(x-2, y-2, width+4, height+4);
+  ctx.globalAlpha = .14 + .86 * intensity;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 10 * intensity;
+  ctx.fillStyle = color;
+  ctx.fillRect(x,y,width,height);
+  ctx.fillStyle = '#fff9';
+  ctx.fillRect(x+1,y,width-2,1);
+  ctx.restore();
+}
+
+function actuator(ctx, height, side, fastener, motor) {
+  const steel = ['#141311','#565450','#b5afa1','#777268','#393733','#161513'];
+  const chrome = ['#221f1c','#857e71','#e1dccf','#99968e','#494641','#262421'];
+  const bronze = ['#392519','#86532f','#d8a865','#a17143','#583920','#211d19'];
+  const graphite = ['#11100f','#363431','#544f49','#373530','#1e1c19','#11100f'];
+  function bar(x,y,w,h,colors) {
+    const g = ctx.createLinearGradient(x,0,x+w,0);
+    colors.forEach((color,i) => g.addColorStop(i/(colors.length-1),color));
+    ctx.fillStyle = g;
+    ctx.fillRect(x,y,w,h);
+    ctx.fillStyle = '#fff2';
+    ctx.fillRect(x,y,w,1);
+    ctx.fillStyle = '#0009';
+    ctx.fillRect(x,y+h-2,w,2);
+  }
+  bar(34,2,41,height-4,graphite);
+  for (const x of [35,68]) bar(x,8,6,height-16,steel);
+  bar(46,12,17,height-24,chrome);
+  const head = Math.round(height * (.31 + .064 * motor.stroke));
+  const span = height - head * 2;
+  bar(39,head,31,span,graphite);
+  const folds = Math.round(.38 * height / 7);
+  const pitch = span / folds;
+  for (let i = 1; i < folds; i++) bar(40,head + i* pitch,29,pitch*.76,graphite);
+  for (const flipped of [false,true]) {
+    ctx.save();
+    if (flipped) { ctx.translate(0,height); ctx.scale(1,-1); }
+    bar(31,4,47,45,steel);
+    bar(35,47,39,9,graphite);
+    bar(40,56,29,7,bronze);
+    lamp(ctx,45,37,19,4,motor.locked ? '#ff4024' : '#ffb045',motor.active ? 1 : .52);
+    if (fastener.naturalWidth) ctx.drawImage(fastener,36,14,36,58);
+    for (let i=0; i<6; i++) bar(42,63+i*5,25,5,graphite);
+    bar(41,head-20,27,12,steel);
+    bar(37,head-9,35,7,bronze);
+    bar(34,head-2,41,17,steel);
+    bar(39,head+15,31,4,bronze);
+    for (const x of [36,68]) bar(x,head,5,13,graphite);
+    ctx.restore();
+  }
+  if (side < 0) {
+    const y = Math.round(height/2 + (motor.carriage - .5) * (span - 108));
+    bar(36,y-33,37,66,steel);
+    bar(40,y-26,29,52,graphite);
+    for(let i=-2; i<=2; i++) lamp(ctx,47,y+i*9-2,15,4,'#ff9e2d', i <= motor.stroke * 4 - 2 ? 1 : .12);
+  }
+}
+
+function upright(context, edgeX, side, gutter, top, bottom, fastener, motor) {
   if (gutter < 34) return;
   const height = bottom - top;
   context.save();
@@ -82,13 +146,21 @@ function upright(context, edgeX, side, gutter, top, bottom, fastener) {
     }
   }
 
+  for (let i = 1; i < units - 1; i++) {
+    const distance = Math.abs(i - 1 - motor.carriage * (units - 3));
+    const intensity = Math.max(.04, 1 - distance / 2);
+    for (const offset of holeOffsets) {
+      lamp(context,17,start+i*unit+offset-2,7,4,motor.locked ? '#ff493a' : '#ffb240', intensity);
+    }
+  }
   if (units > 1) {
     mountingEar(context, start + holeOffsets[0], fastener);
     mountingEar(context, start + (units - 1) * unit + holeOffsets[1], fastener);
   }
+  if (gutter >= 80 && height >= 400) actuator(context, height, side, fastener, motor);
   if (side < 0 && units >= 6 && gutter >= 51) {
     const jackRow = Math.floor((units - 2) / 2);
-    serviceLead(context, start + jackRow * unit + holeOffsets[1], Math.min(76, gutter - 4));
+    serviceLead(context, start + jackRow * unit + holeOffsets[1], Math.min(103, gutter - 5));
   }
   context.restore();
 }
@@ -114,11 +186,34 @@ export function initMachineScene() {
   let disposed = false;
   const fastener = new Image();
 
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const door = document.querySelector('[data-blast-door]');
+  const progress = () => Number(document.documentElement.style.getPropertyValue('--screen-progress')) || 0;
+  let carriage = progress(), driveStart, previous = 0, stroke = 0;
+  function sample(now) {
+    const driving = document.body.classList.contains('drive-active');
+    const switching = document.body.classList.contains('is-switching-section');
+    if (!driving) driveStart = undefined;
+    else driveStart ??= now;
+    const cycle = driving ? (now - driveStart) / 1350 : 0;
+    const wave = .5 - .5 * Math.cos(cycle * 2 * Math.PI);
+    const latch = switching ? Number(getComputedStyle(door).getPropertyValue('--door-cycle')) : 0;
+    const target = driving && !reduced.matches ? wave : progress();
+    const blend = reduced.matches ? 1 : 1 - Math.exp(-Math.min(60, now - previous) / 85);
+    previous = now;
+    carriage += (target - carriage) * blend;
+    stroke += ((driving ? wave : latch) - stroke) * blend;
+    if (reduced.matches) stroke = 0;
+    const unsettled = Math.abs(target - carriage) > .001 || stroke > .001;
+    if (!reduced.matches && (driving || switching || unsettled)) scheduleDraw();
+    return { carriage, stroke, locked: latch > .82, active: driving || switching };
+  }
+
   const pixelRatio = () => Math.min(window.devicePixelRatio || 1, 1.5);
 
-  const draw = () => {
+  const draw = (now = performance.now()) => {
     pendingDraw = 0;
-    if (disposed) return;
+    if (disposed || document.hidden) return;
 
     const width = window.innerWidth;
     const height = window.innerHeight;
@@ -126,6 +221,8 @@ export function initMachineScene() {
     canvas.hidden = !visible;
     if (!visible) return;
 
+    if (!reduced.matches && now - previous < 30) return scheduleDraw();
+    const motor = sample(now);
     const ratio = pixelRatio();
     const backingWidth = Math.round(width * ratio);
     const backingHeight = Math.round(height * ratio);
@@ -139,14 +236,19 @@ export function initMachineScene() {
     const bounds = shell.getBoundingClientRect();
     const top = Math.max(0, Math.round(bounds.top) - 5);
     const bottom = Math.min(height, Math.round(bounds.bottom) + 5);
-    upright(context, bounds.left, -1, bounds.left, top, bottom, fastener);
-    upright(context, bounds.right, 1, width - bounds.right, top, bottom, fastener);
+    upright(context, bounds.left, -1, bounds.left, top, bottom, fastener, motor);
+    upright(context, bounds.right, 1, width - bounds.right, top, bottom, fastener, motor);
   };
 
   const scheduleDraw = () => {
     if (!pendingDraw && !disposed) pendingDraw = window.requestAnimationFrame(draw);
   };
 
+  const changes = new MutationObserver(scheduleDraw);
+  changes.observe(document.body, {attributes:true, attributeFilter:['class']});
+  document.addEventListener('visibilitychange', scheduleDraw);
+  document.addEventListener('machine:sectionchange', scheduleDraw);
+  reduced.addEventListener('change', scheduleDraw);
   window.addEventListener('resize', scheduleDraw);
   fastener.addEventListener('load', scheduleDraw, { once: true });
   fastener.src = new URL('../img/material/oxidized-screw.webp', import.meta.url).href;
@@ -154,6 +256,10 @@ export function initMachineScene() {
 
   return () => {
     disposed = true;
+    changes.disconnect();
+    reduced.removeEventListener('change', scheduleDraw);
+    document.removeEventListener('visibilitychange', scheduleDraw);
+    document.removeEventListener('machine:sectionchange', scheduleDraw);
     fastener.removeEventListener('load', scheduleDraw);
     window.cancelAnimationFrame(pendingDraw);
     window.removeEventListener('resize', scheduleDraw);

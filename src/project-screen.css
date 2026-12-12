@@ -223,7 +223,7 @@
   .project-screen-hint { max-width: 18ch; }
   .project-selector { width: min(100cqw, 98cqh); }
   .project-bay {
-    --dock-size: clamp(102px, 32cqw, 146px);
+    --dock-size: clamp(146px, 40cqw, 172px);
     --preview-height: clamp(245px, 57cqh, 490px);
   }
   .is-project-open .project-bay::before,
@@ -247,7 +247,7 @@
     padding-left: calc(var(--dock-size) - 5px);
   }
   .project-workspace__heading h3 {
-    font-size: clamp(1.19rem, 5vw, 1.6rem);
+    font-size: clamp(.95rem, 5vw, 1.6rem);
     text-wrap: balance;
   }
   .project-workspace__footer { flex-direction: column; }
@@ -259,7 +259,7 @@
   .project-screen-bar h2 { font-size: 1.15rem; }
   .machine-site .project-screen-bar [data-project-back] { min-height: 30px; padding-block: 3px; }
   .project-bay {
-    --dock-size: clamp(132px, 18cqw, 190px);
+    --dock-size: clamp(146px, 18cqw, 190px);
     --preview-height: 80cqh;
   }
 }

@@ -37,7 +37,6 @@ export function initDiagnosticSnake(options = {}) {
   let queuedDirection = { x: 1, y: 0 };
   let food = { x: 20, y: 14 };
   let score = 0;
-  let overheated = Boolean(document.querySelector('[data-rack-services].has-thermal-fault'));
   let speed = START_SPEED;
   let lastStep = 0;
   let animationFrame = 0;
@@ -54,7 +53,9 @@ export function initDiagnosticSnake(options = {}) {
     const sourceContext = source.getContext('2d', { willReadFrequently: true });
 
     try {
-      sourceContext.drawImage(portraitImage, 0, 0, GRID, GRID);
+      const frame = terminal.querySelector('.portrait-reel:not([hidden]) canvas') || portraitImage;
+      const width = GRID * (frame.naturalWidth || frame.width) / (frame.naturalHeight || frame.height);
+      sourceContext.drawImage(frame, (GRID - width) / 2, 0, width, GRID);
       const data = sourceContext.getImageData(0, 0, GRID, GRID).data;
       portraitPixels = [];
 
@@ -258,9 +259,7 @@ export function initDiagnosticSnake(options = {}) {
 
   const draw = () => {
     if (!canvasWidth || !canvasHeight) return;
-    if (overheated && state !== 'idle' && state !== 'morph-out') {
-      drawStatus('COOLING INTERLOCK', 'COOL CABINET WITH FANS');
-    } else if (state === 'morph-in') {
+    if (state === 'morph-in') {
       const progress = Math.min(1, (performance.now() - morphStart) / (reducedMotion ? 1 : 470));
       drawPortrait(1 - progress);
       drawSnake(progress);
@@ -314,28 +313,27 @@ export function initDiagnosticSnake(options = {}) {
     portrait.hidden = active;
     exitButton.hidden = !active;
     exitButton.disabled = state === 'morph-out';
-    startButton.disabled = overheated || state === 'morph-out';
+    startButton.disabled = state === 'morph-out';
 
     if (state === 'running' || state === 'morph-in' || state === 'morph-out' || state === 'paused') {
       startButton.hidden = true;
     } else {
       startButton.hidden = false;
-      startButton.textContent = overheated ? 'Cooling interlock' : state === 'gameover' ? 'Restart diagnostic' : 'Run diagnostic';
+      startButton.textContent = state === 'gameover' ? 'Play again' : 'Play Snake';
     }
 
     if (screenLabel) {
       if (state === 'morph-out') screenLabel.textContent = 'Reconstructing video memory';
-      else if (overheated) screenLabel.textContent = 'Cooling interlock';
       else if (state === 'paused') screenLabel.textContent = 'Diagnostic paused';
       else screenLabel.textContent = active ? 'Snake diagnostic' : portraitLabel;
     }
     if (screenValue) {
       if (state === 'morph-out') screenValue.textContent = 'FRAME-000%';
       else if (active) screenValue.textContent = 'SCORE-' + String(score).padStart(3, '0');
-      else screenValue.textContent = overheated ? 'Waiting for cooling' : portraitValue;
+      else screenValue.textContent = portraitValue;
     }
     if (frequencyReadout && state !== 'morph-out') {
-      frequencyReadout.textContent = overheated ? 'HOLD' : active ? String(11.82 + score * 0.17).padStart(6, '0') + ' kHz' : '02.010 MHz';
+      frequencyReadout.textContent = active ? String(11.82 + score * 0.17).padStart(6, '0') + ' kHz' : '02.010 MHz';
     }
   };
 
@@ -407,8 +405,9 @@ export function initDiagnosticSnake(options = {}) {
   };
 
   const start = () => {
-    if (overheated || (state !== 'idle' && state !== 'gameover')) return;
+    if ((state !== 'idle' && state !== 'gameover')) return;
     window.cancelAnimationFrame(animationFrame);
+    loadPortraitPixels();
     resetGame();
     state = reducedMotion ? 'running' : 'morph-in';
     morphStart = performance.now();
@@ -422,8 +421,7 @@ export function initDiagnosticSnake(options = {}) {
   };
 
   const restoreControlFocus = () => {
-    const control = overheated ? document.querySelector('[data-rack-fan-switch]') : startButton;
-    control?.focus({ preventScroll: true });
+    startButton.focus({ preventScroll: true });
   };
 
   const exit = (restoreFocus = true, immediate = false) => {
@@ -442,7 +440,7 @@ export function initDiagnosticSnake(options = {}) {
   };
 
   const queue = next => {
-    if (state !== 'running' || overheated) return;
+    if (state !== 'running') return;
     if (next.x === -direction.x && next.y === -direction.y) return;
     queuedDirection = next;
   };
@@ -476,7 +474,7 @@ export function initDiagnosticSnake(options = {}) {
 
     if (event.key === ' ' && (state === 'running' || state === 'paused')) {
       event.preventDefault();
-      if (overheated || event.repeat) return;
+      if (event.repeat) return;
       state = state === 'running' ? 'paused' : 'running';
       syncControls();
       if (state === 'running') {
@@ -514,17 +512,10 @@ export function initDiagnosticSnake(options = {}) {
   const reconcileClock = () => {
     window.cancelAnimationFrame(animationFrame);
     if (document.hidden || state === 'idle') return;
-    if (state === 'morph-out' || (!overheated && (state === 'running' || state === 'morph-in'))) {
+    if (state === 'morph-out' || state === 'running' || state === 'morph-in') {
       lastStep = performance.now();
       animationFrame = window.requestAnimationFrame(loop);
     } else draw();
-  };
-
-  const onThermalChange = event => {
-    overheated = event.detail.fault;
-    if (overheated && state === 'morph-in') state = 'running';
-    syncControls();
-    reconcileClock();
   };
 
   const onSectionChange = event => {
@@ -539,7 +530,6 @@ export function initDiagnosticSnake(options = {}) {
   document.addEventListener('machine:diagnosticrequest', onDiagnosticRequest);
   document.addEventListener('machine:sectionchange', onSectionChange);
   canvas.addEventListener('keydown', onKeyDown);
-  document.addEventListener('machine:thermalchange', onThermalChange);
   document.addEventListener('visibilitychange', reconcileClock);
   canvas.addEventListener('touchstart', onTouchStart, { passive: true });
   canvas.addEventListener('touchend', onTouchEnd, { passive: true });
@@ -552,7 +542,6 @@ export function initDiagnosticSnake(options = {}) {
     document.removeEventListener('machine:diagnosticrequest', onDiagnosticRequest);
     document.removeEventListener('machine:sectionchange', onSectionChange);
     canvas.removeEventListener('keydown', onKeyDown);
-    document.removeEventListener('machine:thermalchange', onThermalChange);
     document.removeEventListener('visibilitychange', reconcileClock);
     canvas.removeEventListener('touchstart', onTouchStart);
     canvas.removeEventListener('touchend', onTouchEnd);

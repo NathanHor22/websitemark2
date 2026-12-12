@@ -1,3 +1,4 @@
+import { initConsole } from './js/console.js';
 import { initDiagnosticSnake } from './js/diagnostic-snake.js';
 import { initRackServices } from './js/rack-services.js';
 import { initProjectGlobe } from './js/project-globe.js';
@@ -24,156 +25,8 @@ const safeStorage = {
     } catch {
       // Storage can be unavailable in privacy modes; the interface still works.
     }
-  },
-  sessionGet(key) {
-    try {
-      return window.sessionStorage.getItem(key);
-    } catch {
-      return null;
-    }
-  },
-  sessionSet(key, value) {
-    try {
-      window.sessionStorage.setItem(key, value);
-    } catch {
-      // A repeated boot is harmless when session storage is unavailable.
-    }
   }
 };
-
-function initBootSequence() {
-  const boot = qs('[data-boot-sequence]');
-  if (!boot) return;
-
-  const skipControls = qsa('[data-skip-boot]');
-  const interfaceElements = qsa('.machine-shell, .control-bank');
-  const terminal = qs('[data-boot-terminal]', boot);
-  const command = qs('[data-boot-command]', boot);
-  const output = qs('[data-boot-output]', boot);
-  const result = qs('[data-boot-result]', boot);
-  const status = qs('[data-boot-status]', boot);
-  const duration = reducedMotion.matches ? 820 : 4950;
-  const timers = [];
-  const commandText = 'terminal --init --profile portfolio';
-  let streamFrame = 0;
-  let streamStarted = 0;
-  let manualBoost = 0;
-  let renderedLines = 0;
-  let released = false;
-  interfaceElements.forEach(element => { element.inert = true; });
-
-  const after = (callback, delay) => {
-    const timer = window.setTimeout(callback, delay);
-    timers.push(timer);
-    return timer;
-  };
-
-  const bootLines = Array.from({ length: 216 }, (_, index) => {
-    const sequence = String(index + 1).padStart(4, '0');
-    const address = (0x03f8 + index * 16).toString(16).padStart(4, '0');
-    const checksum = ((index * 7919 + 65521) % 0xffff).toString(16).padStart(4, '0').toUpperCase();
-    const channel = ['isa0', 'video0', 'archive0', 'input0', 'audio0', 'memory0'][index % 6];
-    const messages = [
-      `${channel}: probing address 0x${address} ........ [OK]`,
-      `memory.page/${sequence}: checksum ${checksum} verified`,
-      `archive.record/${sequence}: descriptor mounted read-only`,
-      `video_memory: indexing frame ${sequence}/0216`,
-      `interface: binding channel ${channel} to local bus`,
-      `telemetry: packet ${sequence} latency ${(index % 9) + 1}.0ms`,
-      `driver/${channel}: interrupt vector ${(index % 12) + 3} assigned`,
-      `operator.profile: permission map ${checksum} accepted`
-    ];
-    if (index === 18) return '$ mount /dev/archive0 /mnt/projects --read-only';
-    if (index === 46) return '$ probe --bus isa0 --ports 03f8,02f8';
-    if (index === 78) return '$ visual-memory --index ./img --verify';
-    if (index === 112) return '$ bind interface/right-control-bank --local';
-    if (index === 137) return '$ verify --all --quiet';
-    if (index === 170) return '$ link profile/fc-0201 --channel video0';
-    if (index === 201) return '$ handoff --target portfolio-interface';
-    return messages[index % messages.length];
-  });
-
-  const renderStream = now => {
-    if (released || !streamStarted) return;
-    const target = Math.min(bootLines.length, Math.floor((now - streamStarted) / 11.3) + manualBoost);
-    if (target > renderedLines) {
-      renderedLines = target;
-      output.textContent = bootLines.slice(Math.max(0, renderedLines - 24), renderedLines).join('\n');
-      output.scrollTop = output.scrollHeight;
-    }
-    if (renderedLines < bootLines.length) streamFrame = window.requestAnimationFrame(renderStream);
-  };
-
-  const typeCommand = () => {
-    let character = 0;
-    const typeNext = () => {
-      if (released) return;
-      character += 1;
-      command.textContent = commandText.slice(0, character);
-      if (character < commandText.length) after(typeNext, 10 + (character % 5) * 3);
-    };
-    typeNext();
-  };
-
-  const onBootKey = event => {
-    if (released || !boot.classList.contains('is-streaming') || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key.length === 1 || event.key === 'Enter') manualBoost = Math.min(bootLines.length, manualBoost + 4);
-  };
-
-  const release = (forceFocus = false) => {
-    if (released) return;
-    released = true;
-    timers.forEach(timer => window.clearTimeout(timer));
-    window.cancelAnimationFrame(streamFrame);
-    document.removeEventListener('keydown', onBootKey);
-    const activeElement = document.activeElement;
-    const shouldMoveFocus = forceFocus || boot.contains(activeElement) || skipControls.includes(activeElement);
-    safeStorage.sessionSet('nh-boot-seen', '1');
-    document.body.classList.add('is-booted');
-    document.body.classList.remove('is-booting');
-    interfaceElements.forEach(element => { element.inert = false; });
-    if (shouldMoveFocus) qs('#main-content')?.focus({ preventScroll: true });
-    boot.inert = true;
-    boot.setAttribute('aria-hidden', 'true');
-    document.dispatchEvent(new CustomEvent('machine:bootcomplete'));
-    window.setTimeout(() => boot.remove(), reducedMotion.matches ? 0 : 520);
-  };
-
-  skipControls.forEach(control => control.addEventListener('click', event => {
-    event.preventDefault();
-    if (released) qs('#main-content')?.focus({ preventScroll: true });
-    else release(true);
-  }));
-
-  document.addEventListener('keydown', onBootKey);
-  terminal?.setAttribute('aria-hidden', 'false');
-  after(() => boot.classList.add('is-powered'), 40);
-
-  if (reducedMotion.matches) {
-    command.textContent = commandText;
-    output.textContent = 'memory check ................................ [OK]\nproject archive .............................. [OK]\nvisual interface ............................. [OK]';
-    result.style.opacity = '1';
-    boot.classList.add('is-success');
-    if (status) status.textContent = 'Terminal successfully booted';
-  } else {
-    after(typeCommand, 250);
-    after(() => {
-      boot.classList.add('is-streaming');
-      streamStarted = performance.now();
-      streamFrame = window.requestAnimationFrame(renderStream);
-    }, 650);
-    after(() => {
-      renderedLines = bootLines.length;
-      output.textContent = bootLines.slice(-24).join('\n');
-      boot.classList.remove('is-streaming');
-      boot.classList.add('is-success');
-      if (status) status.textContent = 'Terminal successfully booted';
-    }, 3100);
-    after(() => boot.classList.add('is-releasing'), 4600);
-  }
-
-  after(release, duration);
-}
 
 function initTerminalStrip() {
   const output = qs('[data-clock]');
@@ -224,65 +77,9 @@ function initRoleReadout() {
     'FULL-STACK DEVELOPER',
     'PHOTOGRAPHER'
   ];
-  let roleIndex = 0;
-  let character = 0;
-  let deleting = false;
-  let timer = 0;
-  let homeActive = hero.classList.contains('is-active');
-
-  if (reducedMotion.matches) {
-    output.textContent = roles[0];
-    return;
-  }
-
-  output.textContent = '';
-
-  const canRun = () => homeActive && !document.hidden && document.body.classList.contains('is-booted');
-
-  const schedule = delay => {
-    window.clearTimeout(timer);
-    if (canRun()) timer = window.setTimeout(step, delay);
-  };
-
-  const step = () => {
-    if (!canRun()) return;
-    const role = roles[roleIndex];
-
-    if (!deleting) {
-      character += 1;
-      output.textContent = role.slice(0, character);
-      if (character >= role.length) {
-        deleting = true;
-        schedule(1450);
-      } else {
-        schedule(55);
-      }
-      return;
-    }
-
-    character -= 1;
-    output.textContent = role.slice(0, Math.max(0, character));
-    if (character <= 0) {
-      deleting = false;
-      roleIndex = (roleIndex + 1) % roles.length;
-      schedule(220);
-    } else {
-      schedule(28);
-    }
-  };
-
-  const resume = () => {
-    window.clearTimeout(timer);
-    if (canRun()) schedule(character ? 260 : 80);
-  };
-
-  document.addEventListener('machine:sectionchange', event => {
-    homeActive = event.detail?.id === 'hero';
-    resume();
+  document.addEventListener('machine:portrait', event => {
+    output.textContent = roles[event.detail];
   });
-  document.addEventListener('machine:bootcomplete', resume);
-  document.addEventListener('visibilitychange', resume);
-  resume();
 }
 
 function initSectionController() {
@@ -1115,15 +912,15 @@ function initVideoControls() {
   const gain = qs('[data-video-gain]', terminal);
   const value = qs('[data-gain-value]', terminal);
   const raster = qs('[data-video-raster]', terminal);
-  const polarity = qs('[data-video-polarity]', terminal);
+  const colour = qs('[data-video-colour]', terminal);
 
   raster.addEventListener('click', () => {
     const off = screen.classList.toggle('raster-off');
     raster.setAttribute('aria-pressed', String(!off));
   });
-  polarity.addEventListener('click', () => {
-    const inverted = screen.classList.toggle('is-inverted');
-    polarity.setAttribute('aria-pressed', String(inverted));
+  colour.addEventListener('click', () => {
+    const enabled = screen.classList.toggle('is-colour');
+    colour.setAttribute('aria-pressed', String(enabled));
   });
   const applyGain = () => {
     const percent = gain.valueAsNumber;
@@ -1153,12 +950,8 @@ function initProgressiveEnhancements() {
         import('./js/machine-scene.js'),
         import('./js/interface-motion.js')
       ]);
-      const activate = () => {
-        initMachineScene({ reducedMotion: reducedMotion.matches });
-        initInterfaceMotion({ reducedMotion: reducedMotion.matches });
-      };
-      if (document.body.classList.contains('is-booted')) activate();
-      else document.addEventListener('machine:bootcomplete', activate, { once: true });
+      initMachineScene({ reducedMotion: reducedMotion.matches });
+      initInterfaceMotion({ reducedMotion: reducedMotion.matches });
     } catch {
       // The complete HTML interface remains usable if enhancement modules fail.
     }
@@ -1172,7 +965,11 @@ function initProgressiveEnhancements() {
 }
 
 function init() {
-  initBootSequence();
+  qs('.skip-link')?.addEventListener('click', event => {
+    event.preventDefault();
+    qs('#main-content').focus();
+  });
+  initConsole();
   initTerminalStrip();
   initRoleReadout();
   initSectionController();

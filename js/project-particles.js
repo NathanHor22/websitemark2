@@ -36,6 +36,16 @@ function particleOrbits(project, step, horizon) {
       orbits.push(makeOrbit(t => project((2 * t - 1) * limit, line), .032, .034));
     }
   }
+  // Fainter, independently moving parallels describe the curvature between
+  // the portrait rails. These stay with the globe when the main beads leave.
+  for (let row = -13; row <= 13; row++) {
+    if (row % 4 === 0) continue;
+    const latitude = row * step / 4;
+    const limit = Math.acos(horizon / Math.cos(latitude * rad)) / rad;
+    const orbit = makeOrbit(t => project((2 * t - 1) * limit, latitude), .044, .058 * Math.cos(latitude * rad));
+    orbit.fine = true;
+    orbits.push(orbit);
+  }
   return orbits;
 }
 
@@ -60,8 +70,8 @@ export function initProjectParticles(stage, { project, step, radius, viewSize, h
     for (let i = 0; i < orbit.count; i++) {
       const id = beads.length;
       beads.push({
-        orbit, offset: (i + .5) / orbit.count,
-        stays: i % 4 === 0, tint: id % 11 === 0 ? 2 : id % 3 === 0 ? 1 : 0,
+        orbit, offset: (i + (orbit.fine ? id * .618 % 1 : .5)) / orbit.count,
+        stays: orbit.fine || i % 4 === 0, tint: id % 11 === 0 ? 2 : id % 3 === 0 ? 1 : 0,
         x: 0, y: 0, fromX: 0, fromY: 0, slot: 0, lane: 0
       });
     }
@@ -73,6 +83,15 @@ export function initProjectParticles(stage, { project, step, radius, viewSize, h
   let width, height, cx, cy, globeRadius, left, top, w, h, frameLength;
   let request = 0, lastPaint = -Infinity, flightStart = -Infinity, measureUntil = 0;
   let palette, borderOffset = 0, clock = 0;
+  let pointerX, pointerY, lastMove = -Infinity;
+
+  stage.addEventListener('pointermove', event => {
+    if (motion.matches || event.pointerType === 'touch' || open) return;
+    const rect = bay.getBoundingClientRect();
+    pointerX = event.clientX - rect.left;
+    pointerY = event.clientY - rect.top;
+    lastMove = performance.now();
+  }, { passive: true });
 
   function measure() {
     const b = bay.getBoundingClientRect(), s = stage.getBoundingClientRect();
@@ -158,8 +177,11 @@ export function initProjectParticles(stage, { project, step, radius, viewSize, h
     const mix = t * t * (3 - 2 * t);
     const bend = Math.sin(Math.PI * t) * .065;
     const dot = Math.max(1.3, Math.min(2.6, globeRadius * .008));
+    const wakeStrength = motion.matches || open || flying ? 0 : Math.max(0, 1 - (now - lastMove) / 420);
+    const reach = globeRadius * .23;
     ctx.clearRect(0, 0, width, height);
     const marks = [new Path2D(), new Path2D(), new Path2D()];
+    const fine = new Path2D();
     for (const p of beads) {
       const onFrame = open && !p.stays;
       if (onFrame) framePoint(p);
@@ -169,10 +191,24 @@ export function initProjectParticles(stage, { project, step, radius, viewSize, h
         p.x = p.fromX + dx * mix - dy * bend;
         p.y = p.fromY + dy * mix + dx * bend;
       }
-      const side = (onFrame ? Math.max(1.25, Math.min(2.2, frameLength / 1050)) : dot)
+      let glow = 0;
+      if (wakeStrength) {
+        const dx = p.x - pointerX, dy = p.y - pointerY;
+        const falloff = Math.max(0, 1 - (dx * dx + dy * dy) / (reach * reach));
+        glow = falloff * falloff * wakeStrength;
+        p.x += dx * glow * .42;
+        p.y += dy * glow * .42;
+      }
+      const side = (onFrame ? Math.max(1.25, Math.min(2.2, frameLength / 1050)) :
+        dot * (p.orbit.fine ? .64 : 1) * (1 + glow))
         * (p.tint === 2 ? 1.22 : 1);
-      marks[p.tint].rect(p.x - side / 2, p.y - side / 2, side, side);
+      const mark = glow > .14 ? marks[2] : p.orbit.fine ? fine : marks[p.tint];
+      mark.rect(p.x - side / 2, p.y - side / 2, side, side);
     }
+    ctx.globalAlpha = open ? .26 : .52;
+    ctx.fillStyle = palette[0];
+    ctx.fill(fine);
+    ctx.globalAlpha = 1;
     marks.forEach((mark, i) => { ctx.fillStyle = palette[i]; ctx.fill(mark); });
     drawn = true;
     if (!motion.matches) request = requestAnimationFrame(paint);

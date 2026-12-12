@@ -1,0 +1,141 @@
+﻿/* Fixed switch plate, tapered skirt, and a dished second shot.
+   Keep the hit area stationary while the two faces travel together. */
+@media (forced-colors: none) {
+  .machine-site :is(#hero .panel-command, .panel-command:not(.skip-link), .rack-rocker,
+    .identity-terminal__membrane button, .photo-console__categories button,
+    .project-reader__tabs button, .control-key__face, .boot-key) {
+    --resin: #ddd8c8;
+    --legend: #292721;
+    --shoulder: clamp(3px, .45vw, 6px);
+    --stroke: 0px;
+    --return: 145ms cubic-bezier(.19,.7,.27,1);
+    --grain: url("./img/material/pbt.svg");
+    isolation: isolate;
+    background: #1d1b18;
+    color: var(--legend);
+    border: 1px solid #201e1a;
+    border-radius: 6px;
+    box-shadow: inset 0 2px 3px #120f0cea, 0 1px 1px #fff4;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    text-shadow: 0 .4px #fff2;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: padding var(--return), color 100ms;
+  }
+  .machine-site :is(#hero .panel-command, .panel-command:not(.skip-link), .rack-rocker,
+    .identity-terminal__membrane button, .photo-console__categories button,
+    .project-reader__tabs button, .boot-key) {
+    position: relative;
+    padding-block: calc(3px + var(--stroke)) calc(7px - var(--stroke));
+    transform: none;
+    translate: none;
+  }
+  .machine-site :is(#hero .panel-command, .panel-command:not(.skip-link), .rack-rocker,
+    .identity-terminal__membrane button, .photo-console__categories button,
+    .project-reader__tabs button, .control-key__face, .boot-key)::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset: calc(1px + var(--stroke)) 1px 1px;
+    transform: none;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 5px;
+    background:
+      linear-gradient(90deg, #fff3, transparent 7%, transparent 90%, #15100c42),
+      linear-gradient(175deg, #fff4 0%, transparent 38%, #0002 65%, #120e0859 99%), var(--resin);
+    box-shadow: inset 0 1px #fff7, inset 0 -1px 1px #110e0c63;
+    pointer-events: none;
+    transition: top var(--return);
+  }
+  .machine-site :is(#hero .panel-command, .panel-command:not(.skip-link), .rack-rocker,
+    .identity-terminal__membrane button, .photo-console__categories button,
+    .project-reader__tabs button, .control-key__face, .boot-key)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 2px var(--shoulder) 6px;
+    transform: translateY(var(--stroke));
+    border-radius: min(12px,16%) min(12px,16%) min(11px,14%) min(11px,14%) / 23% 23% 24% 24%;
+    background:
+      var(--grain),
+      radial-gradient(ellipse 83% 98% at 50% 5%, #140f091b, transparent 62%, #fff2 86%, #fff4),
+      linear-gradient(180deg, #fff2, transparent 46%, #fff1), var(--resin);
+    box-shadow: inset 0 1px 1px #fff4, inset 0 -1px 1px #fff6,
+      0 1px 2px #17120d38, 1px 0 2px #17120d21;
+    pointer-events: none;
+    transition: transform var(--return), filter 110ms;
+  }
+  .machine-site :is(#hero .service-key, .rack-rocker, .identity-terminal__membrane button,
+    .control-key__face, .photo-console__categories button, .project-reader__tabs button,
+    .contact-console .machine-button--primary) {
+    --resin: #484744;
+    --legend: #fffae9;
+    text-shadow: 0 1px #14131280;
+  }
+  .machine-site :is(#hero .work-key, .boot-key, .rack-rocker[aria-pressed="true"],
+    .identity-terminal__membrane [aria-pressed="true"], .photo-console__categories .is-selected,
+    .project-reader__tabs [aria-selected="true"], .control-key:is(.is-active,.is-requested) .control-key__face) {
+    --resin: #edac5b;
+    --legend: #2a2119;
+    text-shadow: 0 1px #fff2;
+  }
+  .machine-site .rack-rocker {
+    min-width: clamp(54px, 6vw, 78px);
+    padding-inline: 5px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .machine-site .control-key .control-key__face {
+    inset: 0;
+    grid-template-rows: 1fr;
+    place-items: center;
+    transform: none;
+  }
+  .control-bank:has(.is-requested) .control-key.is-active:not(.is-requested) .control-key__face {
+    --resin: #484744;
+    --legend: #fffae9;
+  }
+  .machine-site .control-bank .control-key {
+    aspect-ratio: 1;
+    min-height: 0;
+    width: 100%;
+    border-radius: 6px;
+    box-shadow: 0 1px 1px #fff2;
+  }
+  .machine-site .hero-copy__actions { gap: 2px; border-radius: 7px; padding: 4px; }
+  .machine-site .identity-terminal__membrane { gap: 2px; }
+  .machine-site .identity-terminal__membrane button { --shoulder: 3px; }
+  .machine-site .boot-key { padding-inline: 15px; min-height: 40px; }
+  @media (hover: hover) {
+    .machine-site :is(#hero .panel-command, .panel-command, .rack-rocker, .identity-terminal__membrane button,
+      .photo-console__categories button, .project-reader__tabs button, .boot-key):hover::after,
+    .control-bank .control-key:hover .control-key__face::after { filter: brightness(1.17); }
+  }
+  .machine-site :is(#hero .panel-command, .panel-command, .rack-rocker, .identity-terminal__membrane button,
+    .photo-console__categories button, .project-reader__tabs button, .boot-key):is(:active, .key-down),
+  .machine-site :is(#hero, .control-bank) .control-key:is(:active, .key-down) .control-key__face {
+    --stroke: 3px;
+    --return: 72ms cubic-bezier(.25,.46,.43,1);
+  }
+  .machine-site :is(#hero, .control-bank) .control-key .control-key__face {
+    padding: calc(3px + var(--stroke)) 3px calc(7px - var(--stroke));
+  }
+  @media (max-width: 900px) {
+    .machine-site .control-key .control-key__face { --shoulder: 4px; }
+    .machine-site .rack-rocker { min-height: 44px; font-size: .61rem; }
+  }
+  @media (max-width: 340px) {
+    .machine-site .rack-rocker { min-width: 44px; font-size: .55rem; }
+    .machine-site .hero-copy__actions .panel-command { --shoulder: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .machine-site :is(button, a, .control-key__face)::before,
+    .machine-site :is(button, a, .control-key__face)::after { transition: none; }
+  }
+}
