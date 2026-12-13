@@ -1,4 +1,5 @@
 import { initConsole } from './js/console.js';
+import { inspectManuals } from './js/boot-checks.js';
 import { initRackServices } from './js/rack-services.js';
 import { initProjectGlobe } from './js/project-globe.js';
 import { initRepositoryReader } from './js/repository-reader.js';
@@ -1007,6 +1008,10 @@ function init() {
   initVideoControls();
   initDiagnosticPlaceholder();
   initProgressiveEnhancements();
+  if (qs('.cold-start')?.open) {
+    const detail = inspectManuals({ gamefrontendskills: gameReadme, hardwareagent: hardwareReadme });
+    document.dispatchEvent(new CustomEvent('machine:checks', { detail }));
+  }
 }
 
 if (document.readyState === 'loading') {

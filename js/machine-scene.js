@@ -1,3 +1,4 @@
+import { homeStroke } from './lift-motion.js';
 const unit = 56;
 const holeOffsets = [8, 28, 48];
 
@@ -199,44 +200,80 @@ export function initMachineScene() {
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
     }
     layout = { height, top, bottom };
+    lift?.resize(bounds);
   }
 
   let pendingDraw = 0;
   let disposed = false;
+  const wide = matchMedia('(min-width: 901px) and (min-height: 480px)');
+  let lift, loadingLift = false;
   const fastener = new Image();
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const door = document.querySelector('[data-blast-door]');
+  const boot = document.querySelector('.cold-start');
+  let testStart, drop;
+  // A second press of the selected Home key also exercises the buffers.
+  function requestDrop(event) {
+    const id = event.type === 'click'
+      ? event.target.closest?.('[data-section-target]')?.dataset.sectionTarget
+      : event.detail.id;
+    if (!id) return;
+    if (id !== 'hero') { drop = null; return; }
+    if (!drop && !reduced.matches && lift?.visible()) {
+      drop = { start: performance.now(), sample: homeStroke(carriage) };
+      scheduleDraw();
+    }
+  }
   const progress = () => Number(document.documentElement.style.getPropertyValue('--screen-progress')) || 0;
   let carriage = progress(), driveStart, previous = 0, stroke = 0;
   function sample(now) {
     const driving = document.body.classList.contains('drive-active');
     const switching = document.body.classList.contains('is-switching-section');
     if (!driving) driveStart = undefined;
-    else driveStart ??= now;
+    else driveStart ??= now - 1350 * Math.acos(1 - 2 * Math.max(0, Math.min(1, carriage))) / (2 * Math.PI);
     const cycle = driving ? (now - driveStart) / 1350 : 0;
     const wave = .5 - .5 * Math.cos(cycle * 2 * Math.PI);
     const latch = switching ? Number(getComputedStyle(door).getPropertyValue('--door-cycle')) : 0;
-    const target = driving && !reduced.matches ? wave : progress();
-    const blend = reduced.matches ? 1 : 1 - Math.exp(-Math.min(60, now - previous) / 85);
+    const position = progress();
+    // Brief travel test while the terminal is busy. Never replay it after Skip.
+    const testing = boot?.open && boot.dataset.drive === 'busy' && !reduced.matches;
+    if (testing) testStart ??= now;
+    const testPhase = testing ? Math.min(1,(now-testStart)/1800) : 0;
+    const testTravel = Math.sin(testPhase*Math.PI)*.13*(position>.5 ? -1 : 1);
+    const target = driving && !reduced.matches ? wave : position + testTravel;
+    if (driving || reduced.matches || !lift?.visible()) drop = null;
+    const impact = drop?.sample(now - drop.start);
+    if (impact?.done) drop = null;
+    const dt = Math.max(0, Math.min(60, now - previous));
+    const blend = reduced.matches ? 1 : 1 - Math.exp(-dt / 85);
     previous = now;
-    carriage += (target - carriage) * blend;
+    const old = carriage;
+    carriage = impact?.position ?? carriage + (target - carriage) * blend;
+    const speed = dt > 0 ? Math.abs(carriage - old) * 1000 / dt : 0;
     stroke += ((driving ? wave : latch) - stroke) * blend;
     if (reduced.matches) stroke = 0;
-    const unsettled = Math.abs(target - carriage) > .001 || stroke > .001;
-    if (!reduced.matches && (driving || switching || unsettled)) scheduleDraw();
-    return { carriage, stroke, locked: latch > .82, active: driving || switching };
+    const unsettled = !!drop || Math.abs(target - carriage) > .001 || stroke > .001;
+    if (!unsettled) carriage = target;
+    if (!reduced.matches && (driving || switching || unsettled || (testing && testPhase < 1))) scheduleDraw();
+    return {
+      carriage, stroke, impact, speed: unsettled ? speed : 0, locked: latch > .82, active: driving || switching
+    };
   }
 
-
+  let lastFrame = 0, dirty = true, motor;
   const draw = (now = performance.now()) => {
     pendingDraw = 0;
     if (disposed || document.hidden) return;
-
+    if (!reduced.matches && now - lastFrame < 15) return queueFrame();
+    lastFrame = now;
     if (!layout) measureRails();
     if (rails.every(rail => rail.surface.hidden)) return;
-    if (!reduced.matches && now - previous < 30) return scheduleDraw();
-    const motor = sample(now);
+    const paintRails = dirty;
+    dirty = false;
+    if (paintRails) motor = sample(now);
+    if (lift?.draw(motor, now, reduced.matches)) queueFrame();
+    if (!paintRails) return;
     const { height, top, bottom } = layout;
     for (const {context, width, side} of rails) {
       context.clearRect(0, 0, width, height);
@@ -244,25 +281,55 @@ export function initMachineScene() {
     }
   };
 
-  const scheduleDraw = () => {
-    if (!pendingDraw && !disposed) pendingDraw = window.requestAnimationFrame(draw);
+  const scheduleDraw = () => { dirty = true; queueFrame(); };
+  const queueFrame = () => {
+    if (!pendingDraw && !disposed && !document.hidden) pendingDraw = window.requestAnimationFrame(draw);
   };
 
+
   const changes = new MutationObserver(scheduleDraw);
+  if (boot) changes.observe(boot, { attributes: true, attributeFilter: ['data-drive'] });
   changes.observe(document.body, {attributes:true, attributeFilter:['class']});
+  document.addEventListener('click', requestDrop);
+  document.addEventListener('machine:navigationstart', requestDrop);
   document.addEventListener('visibilitychange', scheduleDraw);
   document.addEventListener('machine:sectionchange', scheduleDraw);
   reduced.addEventListener('change', scheduleDraw);
   const resize = () => { layout = null; scheduleDraw(); };
   window.addEventListener('resize', resize);
+  async function syncLift() {
+    if (!wide.matches) {
+      lift?.dispose();
+      lift = null;
+    } else if (!lift && !loadingLift) {
+      loadingLift = true;
+      try {
+        const { createLiftScene } = await import('./machine-gears.js');
+        if (!disposed && wide.matches) {
+          lift = createLiftScene(scheduleDraw, resize);
+          resize();
+        }
+      } catch {
+        // Keep the original rack usable when the optional scene cannot load.
+      } finally {
+        loadingLift = false;
+      }
+    }
+  }
+  wide.addEventListener('change', syncLift);
+  syncLift();
   fastener.addEventListener('load', scheduleDraw, { once: true });
   fastener.src = new URL('../img/material/oxidized-screw.webp', import.meta.url).href;
   draw();
 
   return () => {
     disposed = true;
+    wide.removeEventListener('change', syncLift);
+    lift?.dispose();
     changes.disconnect();
     reduced.removeEventListener('change', scheduleDraw);
+    document.removeEventListener('click', requestDrop);
+    document.removeEventListener('machine:navigationstart', requestDrop);
     document.removeEventListener('visibilitychange', scheduleDraw);
     document.removeEventListener('machine:sectionchange', scheduleDraw);
     fastener.removeEventListener('load', scheduleDraw);

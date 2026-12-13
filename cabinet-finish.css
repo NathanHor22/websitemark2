@@ -499,3 +499,41 @@
   .relay-bank { --pitch: 6px; }
   .relay-bank i, .relay-bank::after { width: 4px; margin-inline: 1px; }
 }
+
+/* Service lift. Leave the rack at least 936px of usable width on laptops.
+   The shallow crosshead and sill run behind both front uprights. */
+@media (min-width: 1280px) and (min-height: 620px) {
+  :root { --chassis-width: clamp(936px, calc(100% - min(392px, 27%)), 1320px); }
+}
+@media (min-width: 901px) and (min-height: 480px) {
+  .machine-site:has(.lift-bay)::before,
+  .machine-site:has(.lift-bay)::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    left: 50%;
+    transform: translateX(-50%);
+    width: var(--chassis-width);
+    height: var(--bench-gap);
+    z-index: 1;
+    background:
+      repeating-linear-gradient(90deg, #1b1917 0 2px,#625d54 2px 5px,#242320 5px 14px,#100f0e 14px 16px,transparent 16px 156px),
+      linear-gradient(#100f0e,#292724 28%,#857c6a 35%,#24221f 48%,#0e0e0d 52%,#756e63 65%,#191815 83%);
+  }
+  .machine-site:has(.lift-bay)::before { top: 0; }
+  .machine-site:has(.lift-bay)::after { bottom: 0; }
+  .machine-site:has(.lift-bay) .cold-start::backdrop {
+    background: linear-gradient(90deg,#100f0e66,transparent 22% 78%,#100f0e66),
+      linear-gradient(#12110f75,#12110f75);
+  }
+  /* Park the console in front of a closed roller shutter during POST. */
+  .machine-site:has(.lift-bay):has(.cold-start[open]) .machine-shell {
+    background:
+      repeating-linear-gradient(0deg,#141311 0 2px,#393733 2px 4px,#2a2926 4px 18px,#21201e 18px 21px);
+    box-shadow: inset 0 0 64px #080706,0 0 20px #100f0e;
+  }
+  .machine-site:has(.lift-bay):has(.cold-start[open]) :is(.machine-shell > *, .control-bank) {
+    visibility: hidden;
+    opacity: 0;
+  }
+}
